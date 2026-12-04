@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# ai-kit: set up and maintain AI coding tools. Usage: ai-kit setup|doctor|update|uninstall|help
+src=${BASH_SOURCE[0]}
+while [ -L "$src" ]; do # follow symlinks without readlink -f (macOS)
+  d=$(cd "$(dirname "$src")" && pwd); src=$(readlink "$src")
+  case "$src" in /*) ;; *) src=$d/$src;; esac
+done
+: "${HOME:?HOME is not set}"
+AIKIT_ROOT=$(cd "$(dirname "$src")" && pwd)
+for f in common render setup install doctor maint; do
+  [ -f "$AIKIT_ROOT/lib/$f.sh" ] && . "$AIKIT_ROOT/lib/$f.sh"
+done
+
+for d in bash curl jq git; do
+  command -v "$d" >/dev/null || die "$d is missing; please install it (for example with your package manager), then run again"
+done
+
+help_text() {
+  cat <<'H'
+ai-kit: set up your AI coding tools.
+  ai-kit setup      answer a few questions (Enter skips any of them)
+  ai-kit doctor     check everything works
+  ai-kit update     get the latest version
+  ai-kit uninstall  remove what ai-kit installed
+  ai-kit help       this text
+H
+}
+
+cmd=${1:-help}; [ $# -gt 0 ] && shift
+case "$cmd" in
+  help|-h|--help) help_text;;
+  setup|doctor|update|uninstall)
+    type -t "cmd_$cmd" >/dev/null || die "$cmd is not available yet"
+    "cmd_$cmd" "$@";;
+  *) help_text >&2; exit 2;;
+esac
