@@ -1,0 +1,125 @@
+// m3e.js: optional behaviours for m3e.css (no dependencies). Load with a script tag (src="m3e.js") or paste it inline.
+//   m3e.snack(text, undoFn?)            snackbar; with undoFn it shows Undo and stays 6 s
+//   m3e.swipe(row, {right, left})       .swipe row: drag .li sideways past 35% (or flick) to run right()/left()
+//   m3e.remove(row, text?)              collapse a row away, snackbar with Undo that puts it back
+//   m3e.reorder(list, onMove?)          drag rows (any height) by their .grip, with auto-scroll (or Up/Down on it); onMove(from, to)
+const m3e = (() => {
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const buzz = () => navigator.vibrate?.(10);
+
+  let sn, snT;
+  function snack(text, undo) {
+    if (!sn) { sn = document.createElement("div"); sn.className = "snack"; sn.setAttribute("role", "status"); document.body.append(sn); }
+    const t = document.createElement("span"); t.textContent = text; sn.replaceChildren(t);
+    const hide = () => { sn.hidden = true; };
+    if (undo) { const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Undo"; b.onclick = () => { hide(); undo(); }; sn.append(b); }
+    sn.hidden = false; sn.style.animation = "none"; void sn.offsetWidth; sn.style.animation = "";  // replay the pop on every call
+    clearTimeout(snT); snT = setTimeout(hide, undo ? 6000 : 4000);
+  }
+
+  function remove(row, text = "Deleted") {
+    const parent = row.parentNode, next = row.nextSibling, h = row.offsetHeight;
+    const gone = () => { row.remove(); row.style.height = row.style.transition = ""; };
+    if (calm()) gone(); else {
+      row.style.height = h + "px"; row.style.overflow = "hidden"; void row.offsetHeight;
+      row.style.transition = "height 250ms cubic-bezier(.2,0,0,1), opacity 200ms"; row.style.height = "0px"; row.style.opacity = "0";
+      setTimeout(gone, 260);
+    }
+    snack(text, () => { row.style.opacity = row.style.overflow = ""; const li = row.querySelector(".li") || row; li.style.transform = "";
+      parent.insertBefore(row, next && next.parentNode === parent ? next : null); li.style.animation = "none"; void li.offsetWidth; li.style.animation = "rise var(--spatial) both"; });
+  }
+
+  function swipe(row, { right, left } = {}) {
+    const li = row.querySelector(".li"), fav = row.querySelector(".fav"), del = row.querySelector(".del");
+    let sx, sy, st, dx = 0, mode = null, armed = false;
+    li.addEventListener("pointerdown", e => { if (e.target.closest(".grip")) return; sx = e.clientX; sy = e.clientY; st = e.timeStamp; dx = 0; mode = "?"; li.classList.remove("snap"); });
+    li.addEventListener("pointermove", e => {
+      if (!mode) return; const mx = e.clientX - sx, my = e.clientY - sy;
+      if (mode === "?" && Math.hypot(mx, my) > 8) { mode = Math.abs(mx) > Math.abs(my) && (mx > 0 ? right : left) ? "h" : null; if (mode) { li.setPointerCapture(e.pointerId); sx = e.clientX; } }
+      if (mode !== "h") return;
+      dx = e.clientX - sx; if ((dx > 0 && !right) || (dx < 0 && !left)) dx = 0;
+      li.style.transform = `translateX(${dx}px)`; if (fav) fav.style.opacity = dx > 0 ? 1 : 0; if (del) del.style.opacity = dx < 0 ? 1 : 0;
+      const now = Math.abs(dx) > row.clientWidth * .35; if (now !== armed) { armed = now; (dx > 0 ? fav : del)?.classList.toggle("armed", armed); buzz(); }
+    });
+    const end = e => {
+      if (mode === "h") {
+        const flick = Math.abs(dx) > 40 && Math.abs(dx) / (e.timeStamp - st) > .6, go = armed || flick, dir = dx > 0 ? right : left;
+        const stop = ev => ev.preventDefault(); li.addEventListener("click", stop, { once: true, capture: true });
+        setTimeout(() => li.removeEventListener("click", stop, true), 50);  // eat only the click this swipe makes, not the next real tap
+        li.classList.add("snap");
+        if (go && dir === left) { li.style.transform = "translateX(-100%)"; setTimeout(() => left(row), calm() ? 0 : 200); }
+        else { li.style.transform = ""; if (go) dir(row); }
+        setTimeout(() => { if (fav) fav.style.opacity = 0; if (del) del.style.opacity = 0; fav?.classList.remove("armed"); del?.classList.remove("armed"); }, 300);
+        armed = false;
+      }
+      mode = null;
+    };
+    li.addEventListener("pointerup", end); li.addEventListener("pointercancel", end);
+  }
+
+  // Rows may differ in height. Drag auto-scrolls the page (or the nearest scrollable parent) near the top/bottom edge.
+  function reorder(list, onMove) {
+    const rows = () => [...list.children];
+    const scroller = () => { for (let p = list.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p; return document.scrollingElement; };
+    // FLIP: remember where every row is, run the DOM change, then spring each row that moved from its old spot to its new one
+    const flip = change => {
+      const rs = rows(), before = rs.map(r => r.getBoundingClientRect().top);
+      change();
+      if (calm()) return;
+      rs.forEach((r, i) => {
+        const d = before[i] - r.getBoundingClientRect().top; if (!d) return;
+        r.style.transform = `translateY(${d}px)`; void r.offsetWidth;
+        r.classList.add("settle"); r.style.transform = "";
+        setTimeout(() => r.classList.remove("settle"), 500);
+      });
+    };
+    const move = (row, from, to) => { const rs = rows(); list.insertBefore(row, to > from ? rs[to].nextSibling : rs[to]); onMove?.(from, to); };
+    list.addEventListener("pointerdown", e => {
+      const g = e.target.closest(".grip"); if (!g || !list.contains(g)) return;
+      e.preventDefault(); e.stopPropagation(); try { g.setPointerCapture(e.pointerId); } catch {}
+      const rs = rows(), row = rs.find(r => r.contains(g)), from = rs.indexOf(row), sc = scroller(), s0 = sc.scrollTop, sy = e.clientY;
+      rs.forEach(r => { r.classList.remove("settle"); r.style.transition = "none"; r.style.transform = ""; });   // grabbed mid-settle: end it so rows measure true
+      const box = rs.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + s0, h: b.height }; });   // page coordinates at drag start
+      const gap = rs.length > 1 ? Math.abs(box[1].top - box[0].top) - box[0].h : 0, me = box[from];
+      rs.forEach(r => r.style.transition = "");
+      let cy = sy, to = from, dy = 0, raf;
+      list.classList.add("sorting"); row.classList.add("dragging"); buzz();
+      const place = () => {
+        const lo = box[0].top - me.top, hi = box[box.length - 1].top + box[box.length - 1].h - me.h - me.top, raw = cy - sy + sc.scrollTop - s0;
+        dy = Math.max(lo, Math.min(hi, raw));
+        row.style.transform = `translateY(${dy}px)`;
+        const mid = me.top + dy + me.h / 2; let t = from;   // target slot: the dragged row's centre against the other rows' midpoints
+        box.forEach((b, i) => { const m = b.top + b.h / 2; if (i > from && mid > m) t = Math.max(t, i); if (i < from && mid < m) t = Math.min(t, i); });
+        if (raw <= lo) t = 0; else if (raw >= hi) t = box.length - 1;   // dragged past either end of the list
+        if (t !== to) { to = t; buzz(); }
+        const shift = me.h + gap;
+        rs.forEach((r, i) => { if (r !== row) r.style.transform = from < i && i <= to ? `translateY(${-shift}px)` : to <= i && i < from ? `translateY(${shift}px)` : ""; });
+      };
+      const tick = () => {   // auto-scroll when the pointer is within 64px of the visible top/bottom of the scroll area
+        const r = sc === document.scrollingElement ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
+        const top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom);
+        const v = cy < top + 64 ? -(top + 64 - cy) : cy > bottom - 64 ? cy - (bottom - 64) : 0;
+        if (v) sc.scrollTop += Math.max(-20, Math.min(20, v / 3));
+        place(); raf = requestAnimationFrame(tick);
+      };
+      const mv = ev => { cy = ev.clientY; place(); };
+      const up = () => {
+        g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); cancelAnimationFrame(raf);
+        flip(() => {
+          list.classList.remove("sorting"); rs.forEach(r => r.style.transform = ""); row.classList.remove("dragging");
+          if (to !== from) move(row, from, to);
+        });
+      };
+      g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+      place(); raf = requestAnimationFrame(tick);
+    });
+    list.addEventListener("keydown", e => {   // keyboard: Up/Down on a focused grip
+      const g = e.target.closest(".grip"); if (!g || !/^Arrow(Up|Down)$/.test(e.key)) return;
+      e.preventDefault(); const rs = rows(), row = rs.find(r => r.contains(g)), from = rs.indexOf(row), to = from + (e.key === "ArrowUp" ? -1 : 1);
+      if (to < 0 || to >= rs.length) return;
+      flip(() => move(row, from, to)); g.focus();
+    });
+  }
+
+  return { snack, swipe, remove, reorder };
+})();

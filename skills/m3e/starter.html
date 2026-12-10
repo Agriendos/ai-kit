@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18120c">
+<title>M3E starter</title>
+<link rel="stylesheet" href="m3e.css">
+<style>/* page-only bits; everything else comes from m3e.css */
+.demo-static{position:static;transform:none}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.sec{margin-bottom:8px}.swatch{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:var(--shape-s);font:500 12px/16px var(--font);white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-10v8c2.21 0 4-1.79 4-4s-1.79-4-4-4z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24 .04 .47 .09 .7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></symbol>
+<symbol id="i-drag" viewBox="0 -960 960 960"><path d="M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></symbol>
+</defs></svg>
+<!-- icon use: <svg><use href="#i-add"/></svg> -->
+
+<header class="appbar">
+  <h1>M3E starter</h1>
+  <button class="icon-btn" id="themebtn" aria-label="Theme"><svg><use href="#i-theme"/></svg></button>
+  <button class="icon-btn" aria-haspopup="menu" aria-label="More" popovertarget="menu"><svg><use href="#i-more"/></svg></button>
+</header>
+<div class="menu" id="menu" popover role="menu">
+  <button role="menuitem"><svg><use href="#i-edit"/></svg>Edit</button>
+  <button role="menuitem"><svg><use href="#i-share"/></svg>Share</button><hr>
+  <button role="menuitem" class="danger"><svg><use href="#i-del"/></svg>Delete</button>
+</div>
+
+<main class="page with-rail">
+  <div class="hero">Material 3 Expressive</div>
+  <p class="body-l muted" style="margin-bottom:16px">Kit demo: every component in <code>m3e.css</code>. Press, hover and tap things.</p>
+
+  <div class="group">Type</div>
+  <div class="card filled stack" style="gap:4px">
+    <div class="display-s emph">Display, emphasized</div><div class="headline-s">Headline small</div>
+    <div class="title-l">Title large</div><div class="body-l">Body large: the quick brown fox jumps over the lazy dog.</div><div class="label-l muted">LABEL LARGE</div>
+  </div>
+
+  <div class="group">Buttons</div>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn filled">Filled</button><button class="btn tonal">Tonal</button><button class="btn outlined">Outlined</button><button class="btn elevated">Elevated</button><button class="btn">Text</button>
+    <button class="btn filled"><svg><use href="#i-add"/></svg>With icon</button><button class="btn tonal sq">Square</button><button class="btn filled danger">Danger</button>
+  </div>
+  <div class="row" style="margin-bottom:12px"><button class="btn filled xs">XS</button><button class="btn filled">S</button><button class="btn filled m">Medium</button><button class="btn tonal l">Large</button></div>
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn outlined" aria-pressed="false" data-toggle>Toggle me</button>
+    <button class="icon-btn" aria-label="Fav"><svg><use href="#i-heart"/></svg></button><button class="icon-btn filled" aria-label="Edit"><svg><use href="#i-edit"/></svg></button>
+    <button class="icon-btn tonal" aria-label="Star" aria-pressed="true" data-toggle><svg><use href="#i-star"/></svg></button><button class="icon-btn outlined" aria-label="Share"><svg><use href="#i-share"/></svg></button>
+    <span class="tip" data-tip="A tooltip"><button class="icon-btn has-badge" aria-label="Alerts"><svg><use href="#i-bell"/></svg><span class="badge">3</span></button></span>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <div class="btns"><button class="btn tonal">One</button><button class="btn tonal">Two</button><button class="btn tonal">Three</button></div>
+    <div class="split"><button class="btn filled">Save</button><button class="btn filled" aria-label="More save options" aria-expanded="false" data-toggle-exp><svg><use href="#i-down"/></svg></button></div>
+  </div>
+  <div class="bgroup" role="radiogroup" aria-label="Segmented" id="seg">
+    <button role="radio" aria-checked="true"><svg><use href="#i-check"/></svg>Day</button><button role="radio" aria-checked="false"><svg><use href="#i-check"/></svg>Week</button><button role="radio" aria-checked="false"><svg><use href="#i-check"/></svg>Month</button>
+  </div>
+
+  <div class="group">Chips, FAB, toolbar</div>
+  <div class="row" style="margin-bottom:16px">
+    <button class="chip" aria-pressed="false" data-toggle>Filter chip</button><button class="chip" aria-pressed="true" data-toggle>Selected</button><span class="chip tag">Tag</span><span class="label-pill">Chorus</span>
+    <button class="fab sm" aria-label="Add"><svg><use href="#i-add"/></svg></button><button class="fab"><svg><use href="#i-edit"/></svg><span>Extended</span></button><button class="fab lg filled" aria-label="Add"><svg><use href="#i-add"/></svg></button>
+  </div>
+  <div class="toolbar demo-static" style="width:max-content"><button class="icon-btn"><svg><use href="#i-minus"/></svg></button><span class="val">18</span><button class="icon-btn"><svg><use href="#i-add"/></svg></button><span class="vdiv"></span><button class="icon-btn"><svg><use href="#i-share"/></svg></button></div>
+
+  <div class="group">Text fields</div>
+  <div class="cols">
+    <label class="tf"><input placeholder=" "><span>Filled</span><small>Supporting text</small></label>
+    <label class="tf outlined"><input placeholder=" " value="Outlined"><span>Label</span><small>Supporting text</small></label>
+    <label class="tf outlined bad"><input placeholder=" " value="nope"><span>Error</span><small>Something is wrong</small></label>
+  </div>
+
+  <div class="group">Selection and progress</div>
+  <div class="cols" style="align-items:center">
+    <label class="opt"><span>Switch</span><input class="switch" type="checkbox" role="switch" checked></label>
+    <label class="opt"><input class="check" type="checkbox" checked><span>Checkbox</span></label>
+    <label class="opt"><input class="radio" type="radio" name="r" checked><span>Radio A</span></label>
+    <label class="opt"><input class="radio" type="radio" name="r"><span>Radio B</span></label>
+    <input type="range" value="60" aria-label="Slider">
+  </div>
+  <div class="stack" style="margin:16px 0"><div class="bar" style="--p:60%"><i></i></div><div class="bar wavy" style="--p:60%"><i></i></div><div class="bar ind"><i></i></div></div>
+  <div class="row" style="gap:24px"><div class="loader"></div><div class="loader sm"></div><div class="ring"></div></div>
+
+  <div class="group">Tabs</div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true">Songs</button><button role="tab" aria-selected="false">Setlists</button><button role="tab" aria-selected="false">Recent</button></div>
+
+  <div class="group">List with expressive avatars (swipe a row, drag the handle)</div>
+  <div class="list" id="demo-list">
+    <div class="swipe"><div class="act fav"><svg><use href="#i-star"/></svg></div><div class="act del"><svg><use href="#i-del"/></svg></div><div class="li" style="--i:0"><span class="avatar shape-cookie">A</span><span class="txt"><b>Swipe me</b><small>Right to star, left to delete</small></span><svg class="starred" hidden><use href="#i-star"/></svg><button class="grip" type="button" aria-label="Move: drag, or use arrow keys"><svg><use href="#i-drag"/></svg></button></div></div>
+    <div class="swipe"><div class="act fav"><svg><use href="#i-star"/></svg></div><div class="act del"><svg><use href="#i-del"/></svg></div><div class="li" style="--i:1"><span class="avatar shape-clover">B</span><span class="txt"><b>Drag the handle</b><small>Reorder: the others spring aside</small></span><svg class="starred" hidden><use href="#i-star"/></svg><button class="grip" type="button" aria-label="Move: drag, or use arrow keys"><svg><use href="#i-drag"/></svg></button></div></div>
+    <div class="swipe"><div class="act fav"><svg><use href="#i-star"/></svg></div><div class="act del"><svg><use href="#i-del"/></svg></div><div class="li" style="--i:2"><span class="avatar shape-flower">C</span><span class="txt"><b>Third row</b><small>Outer corners large, inner small</small></span><svg class="starred" hidden><use href="#i-star"/></svg><button class="grip" type="button" aria-label="Move: drag, or use arrow keys"><svg><use href="#i-drag"/></svg></button></div></div>
+    <div class="swipe"><div class="act fav"><svg><use href="#i-star"/></svg></div><div class="act del"><svg><use href="#i-del"/></svg></div><div class="li" style="--i:3"><span class="avatar shape-scallop">D</span><span class="txt"><b>Fourth row</b><small>Undo puts a deleted row back</small></span><svg class="starred" hidden><use href="#i-star"/></svg><button class="grip" type="button" aria-label="Move: drag, or use arrow keys"><svg><use href="#i-drag"/></svg></button></div></div>
+  </div>
+
+  <div class="group">Cards and states</div>
+  <div class="cols"><div class="card elevated"><div class="title-m">Elevated</div><p class="body-m muted">Card text on surface container low.</p></div>
+    <div class="card filled"><div class="title-m">Filled</div><p class="body-m muted">Highest container.</p></div>
+    <a class="card outlined" href="#"><div class="title-m">Outlined, tappable</div><p class="body-m muted">Press: corners grow.</p></a></div>
+  <div class="state"><div class="blob"><svg><use href="#i-music"/></svg></div><h3 class="headline-s emph">Nothing here yet</h3><p>Empty state with an expressive blob.</p><div class="row"><button class="btn filled">Add one</button></div></div>
+
+  <div class="group">Overlays</div>
+  <div class="row"><button class="btn tonal" id="b-dlg">Dialog</button><button class="btn tonal" id="b-sheet">Bottom sheet</button><button class="btn tonal" id="b-snack">Snackbar</button></div>
+  <div class="group">Palette roles</div>
+  <div class="row" id="roles" style="gap:4px;flex-wrap:wrap"></div>
+</main>
+
+<div class="fabmenu" style="bottom:calc(96px + env(safe-area-inset-bottom))" id="fabmenu">
+  <div class="items">
+    <button class="btn tonal m" style="--i:0"><svg><use href="#i-edit"/></svg>Edit</button>
+    <button class="btn tonal m" style="--i:1"><svg><use href="#i-share"/></svg>Share</button>
+    <button class="btn tonal m" style="--i:2"><svg><use href="#i-star"/></svg>Favourite</button>
+  </div>
+  <button class="fab filled" aria-label="Actions" aria-expanded="false" aria-haspopup="menu" id="fabtoggle"><svg><use href="#i-add"/></svg></button>
+</div>
+<nav class="navbar compact-only" aria-label="Main">
+  <a class="navi" href="#" aria-current="page"><span class="ind"><svg><use href="#i-home"/></svg></span>Home</a>
+  <a class="navi" href="#"><span class="ind has-badge"><svg><use href="#i-music"/></svg><span class="badge dot"></span></span>Songs</a>
+  <a class="navi" href="#"><span class="ind"><svg><use href="#i-heart"/></svg></span>Saved</a>
+</nav>
+<nav class="rail wide-only" aria-label="Main">
+  <a class="navi" href="#" aria-current="page"><span class="ind"><svg><use href="#i-home"/></svg></span>Home</a>
+  <a class="navi" href="#"><span class="ind"><svg><use href="#i-music"/></svg></span>Songs</a>
+  <a class="navi" href="#"><span class="ind"><svg><use href="#i-heart"/></svg></span>Saved</a>
+</nav>
+
+<dialog id="dlg"><div class="hero-icon"><svg style="width:24px;height:24px"><use href="#i-del"/></svg></div><h3>Delete item?</h3><p>This cannot be undone. Dialogs are rounded 28px.</p>
+  <form method="dialog" class="actions"><button class="btn">Cancel</button><button class="btn filled">Delete</button></form></dialog>
+<dialog id="sheet" class="sheet"><div class="handle"></div><h4 class="title-m" style="margin-bottom:14px">Colour theme</h4>
+  <div class="swatches" id="swatches"></div><div class="bgroup" id="mode" role="radiogroup" aria-label="Mode" style="margin-top:20px">
+  <button role="radio" data-m="system">System</button><button role="radio" data-m="light">Light</button><button role="radio" data-m="dark">Dark</button></div></dialog>
+
+<script src="m3e.js"></script>
+<script>
+const ROLES="surface,sc-low,sc,sc-high,sc-highest,on-surface,on-surface-var,outline,outline-var,primary,on-primary,primary-cont,on-primary-cont,secondary,on-secondary,secondary-cont,on-secondary-cont,tertiary,on-tertiary,tertiary-cont,on-tertiary-cont,error,on-error,error-cont,on-error-cont,inverse-surface,inverse-on-surface,inverse-primary".split(",");
+const THEMES={"Amber":{"seed":"#D4881E","l":"fff8f4,fff1e6,faebe0,f4e6da,eee0d5,211a14,50453a,827568,d4c4b5,835415,ffffff,ffddba,673d00,715a41,ffffff,fdddbd,58432b,55633c,ffffff,d9e9b7,3e4b26,ba1a1a,ffffff,ffdad6,93000a,372f27,fdeee3,faba72","d":"18120c,211a14,251e17,302921,3b332c,eee0d5,d4c4b5,9d8e81,50453a,faba72,482900,673d00,ffddba,e0c1a3,3f2d17,58432b,fdddbd,bdcd9d,283412,3e4b26,d9e9b7,ffb4ab,690005,93000a,ffdad6,eee0d5,372f27,835415"},"Coral":{"seed":"#E5533D","l":"fff8f6,fff0ee,fceae7,f7e4e1,f1dfdb,231918,534340,857370,d8c2be,904b3f,ffffff,ffdad4,733429,775651,ffffff,ffdad4,5d3f3a,6f5c2e,ffffff,fae0a6,564519,ba1a1a,ffffff,ffdad6,93000a,392e2c,ffedea,ffb4a7","d":"1a1110,231918,271d1c,322826,3d3230,f1dfdb,d8c2be,a08c89,534340,ffb4a7,561e15,733429,ffdad4,e7bdb5,442a25,5d3f3a,ffdad4,ddc48c,3d2e04,564519,fae0a6,ffb4ab,690005,93000a,ffdad6,f1dfdb,392e2c,904b3f"},"Plum":{"seed":"#8E4EC6","l":"fff7fe,faf1f9,f4ebf3,eee6ed,e8e0e8,1e1a20,4b454d,7c757e,cdc4ce,705289,ffffff,f1daff,573a70,665a6f,ffffff,eeddf6,4e4256,805156,ffffff,ffdadc,663a3f,ba1a1a,ffffff,ffdad6,93000a,332f35,f7eef6,dcb9f8","d":"151217,1e1a20,221e24,2c292e,373339,e8e0e8,cdc4ce,968e98,4b454d,dcb9f8,3f2358,573a70,f1daff,d1c1d9,372c3f,4e4256,eeddf6,f3b7bc,4c252a,663a3f,ffdadc,ffb4ab,690005,93000a,ffdad6,e8e0e8,332f35,705289"},"Ocean":{"seed":"#2F6FD6","l":"f9f9ff,f3f3fa,eeedf4,e8e7ef,e2e2e9,1a1b20,44474f,75777f,c5c6d0,445e91,ffffff,d8e2ff,2b4678,575e71,ffffff,dbe2f9,3f4759,715573,ffffff,fcd7fb,583e5b,ba1a1a,ffffff,ffdad6,93000a,2f3036,f0f0f7,aec6ff","d":"111318,1a1b20,1e1f25,282a2f,33353a,e2e2e9,c5c6d0,8e9099,44474f,aec6ff,112f60,2b4678,d8e2ff,bfc6dc,293041,3f4759,dbe2f9,debcdf,402843,583e5b,fcd7fb,ffb4ab,690005,93000a,ffdad6,e2e2e9,2f3036,445e91"},"Teal":{"seed":"#1E9E8F","l":"f4fbf8,eff5f2,e9efec,e3eae7,dde4e1,161d1b,3f4946,6f7977,bec9c5,006b60,ffffff,9ef2e3,005048,4a635e,ffffff,cce8e2,334b47,456179,ffffff,cce5ff,2d4960,ba1a1a,ffffff,ffdad6,93000a,2b3230,ecf2ef,82d5c8","d":"0e1513,161d1b,1a211f,252b2a,303634,dde4e1,bec9c5,899390,3f4946,82d5c8,003731,005048,9ef2e3,b1ccc6,1c3531,334b47,cce8e2,adcae5,143349,2d4960,cce5ff,ffb4ab,690005,93000a,ffdad6,dde4e1,2b3230,006b60"},"Forest":{"seed":"#4C8C3A","l":"f8faf0,f2f5eb,ecefe5,e7e9df,e1e4da,191d17,43483f,73796e,c3c8bc,416835,ffffff,c2efae,2a4f1f,54624d,ffffff,d7e8cc,3d4b36,386668,ffffff,bcebed,1e4e50,ba1a1a,ffffff,ffdad6,93000a,2e322b,eff2e8,a6d394","d":"11140f,191d17,1d211b,272b25,32362f,e1e4da,c3c8bc,8d9387,43483f,a6d394,13380a,2a4f1f,c2efae,bbcbb1,273421,3d4b36,d7e8cc,a0cfd1,003739,1e4e50,bcebed,ffb4ab,690005,93000a,ffdad6,e1e4da,2e322b,416835"}};
+const $ = id => document.getElementById(id), store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+const q = new URLSearchParams(location.search), root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
+let theme = q.get("theme") || store.get("theme"), mode = q.has("dark") ? "dark" : q.has("light") ? "light" : store.get("mode") || "system";
+if (!THEMES[theme]) theme = "Amber";
+function apply() {   // palette = inline custom properties on <html>; data-theme forces light/dark, none follows the OS
+  const dark = mode === "dark" || (mode === "system" && mq.matches), v = THEMES[theme][dark ? "d" : "l"].split(",");
+  ROLES.forEach((r, i) => root.style.setProperty("--" + r, "#" + v[i]));
+  mode === "system" ? root.removeAttribute("data-theme") : root.dataset.theme = mode;
+  document.querySelector("meta[name=theme-color]").content = "#" + v[0];
+  document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-checked", b.dataset.m === mode));
+  document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-checked", b.dataset.t === theme));
+  $("roles").innerHTML = [["primary", "on-primary"], ["primary-cont", "on-primary-cont"], ["secondary-cont", "on-secondary-cont"], ["tertiary-cont", "on-tertiary-cont"], ["sc-high", "on-surface"], ["error-cont", "on-error-cont"]].map(([r, on]) => `<span class="swatch" style="background:var(--${r});color:var(--${on})">${r}</span>`).join("");  // each role on its own on- partner
+}
+$("swatches").innerHTML = Object.entries(THEMES).map(([n, t]) => `<div><button class="sw" role="radio" data-t="${n}" aria-label="${n}" style="background:${t.seed}"><svg><use href="#i-check"/></svg></button><div class="label-m muted" style="text-align:center;margin-top:4px">${n}</div></div>`).join("");
+$("swatches").onclick = e => { const b = e.target.closest(".sw"); if (b) { theme = b.dataset.t; store.set("theme", theme); apply(); } };
+$("mode").onclick = e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; store.set("mode", mode); apply(); } };
+mq.addEventListener("change", apply); apply();
+$("themebtn").onclick = () => $("sheet").showModal();
+$("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };   // tap the scrim
+$("b-dlg").onclick = () => $("dlg").showModal(); $("b-sheet").onclick = () => $("sheet").showModal();
+$("b-snack").onclick = () => m3e.snack("Saved", () => m3e.snack("Undone"));
+document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
+document.querySelectorAll("[data-toggle-exp]").forEach(b => b.onclick = () => b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true"));
+$("fabtoggle").onclick = e => e.currentTarget.setAttribute("aria-expanded", e.currentTarget.getAttribute("aria-expanded") !== "true");
+$("seg").onclick = e => { const b = e.target.closest("button"); if (b) $("seg").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); };
+document.querySelectorAll(".tabs").forEach(t => t.onclick = e => { const b = e.target.closest("button"); if (b) t.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b)); });
+addEventListener("scroll", () => document.querySelector(".appbar").classList.toggle("scrolled", scrollY > 8), { passive: true });
+// List: swipe right = star, left = delete (snackbar with Undo); drag the handle to reorder (m3e.js)
+document.querySelectorAll("#demo-list .swipe").forEach(row => m3e.swipe(row, {
+  right: r => { const on = !r.querySelector(".starred").toggleAttribute("hidden"); m3e.snack(on ? "Starred" : "Unstarred"); },  // SVG has no .hidden property
+  left: r => m3e.remove(r) }));
+m3e.reorder($("demo-list"), (from, to) => m3e.snack(`Moved to position ${to + 1}`));
+</script>
+</body>
+</html>
