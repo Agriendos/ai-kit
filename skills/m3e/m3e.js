@@ -2,6 +2,7 @@
 //   m3e.snack(text, undoFn?)            snackbar; with undoFn it shows Undo and stays 6 s
 //   m3e.swipe(row, {right, left})       .swipe row: drag .li sideways past 35% (or flick) to run right()/left()
 //   m3e.remove(row, text?)              collapse a row away, snackbar with Undo that puts it back
+//   .slider inputs: fill (--v) kept in sync automatically
 //   m3e.reorder(list, onMove?)          drag rows (any height) by their .grip, with auto-scroll (or Up/Down on it); onMove(from, to)
 const m3e = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,8 +96,10 @@ const m3e = (() => {
         const shift = me.h + gap;
         rs.forEach((r, i) => { if (r !== row) r.style.transform = from < i && i <= to ? `translateY(${-shift}px)` : to <= i && i < from ? `translateY(${shift}px)` : ""; });
       };
-      const tick = () => {   // auto-scroll when the pointer is within 64px of the visible top/bottom of the scroll area
-        const r = sc === document.scrollingElement ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
+      // a sticky/fixed bar over the top (app bar, tabs) hides rows: the scroll zone starts below it (measured once per drag)
+      const barH = Math.max(0, ...document.elementsFromPoint(innerWidth / 2, 1).filter(el => !el.contains(list) && /sticky|fixed/.test(getComputedStyle(el).position)).map(el => el.getBoundingClientRect().bottom));
+      const tick = () => {   // auto-scroll when the pointer is within 64px of the visible top (below any top bar) or bottom of the scroll area
+        const r = sc === document.scrollingElement ? { top: barH, bottom: innerHeight } : sc.getBoundingClientRect();
         const top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom);
         const v = cy < top + 64 ? -(top + 64 - cy) : cy > bottom - 64 ? cy - (bottom - 64) : 0;
         if (v) sc.scrollTop += Math.max(-20, Math.min(20, v / 3));
@@ -120,6 +123,12 @@ const m3e = (() => {
       flip(() => move(row, from, to)); g.focus();
     });
   }
+
+  // .slider fill: --v follows the value (also for sliders added later, on first input)
+  const fill = s => s.style.setProperty("--v", (s.value - (s.min || 0)) / ((s.max || 100) - (s.min || 0)) * 100 + "%");
+  document.addEventListener("input", e => { if (e.target.matches?.(".slider")) fill(e.target); });
+  const init = () => document.querySelectorAll(".slider").forEach(fill);
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 
   return { snack, swipe, remove, reorder };
 })();

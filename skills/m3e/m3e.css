@@ -1,7 +1,7 @@
 /* m3e.css: Material 3 Expressive, vanilla CSS, no build, no JS needed. Pairs with the m3e skill (SKILL.md, GUIDE.md).
    Credits (MIT / Apache-2.0, values and ideas only, code rewritten):
    - The author's own earlier app: base, components, shape morph, 24px pill rule. Palette: SchemeTonalSpot from #D4881E (scripts/theme.mjs).
-   - matraic/m3e (MIT): expressive spring stiffness/damping (copied there from Compose Material 3 ExpressiveMotionTokens),
+   - matraic/m3e (MIT): expressive spring stiffness/damping (checked 2026-12-10: match AndroidX material3 tokens/ExpressiveMotionTokens.kt),
      durations (M3 motion spec "Convert springs to curves"), loading-indicator shape cycle.
    - appoxy/material (Apache-2.0, fork of material-web): FAB-menu / button-group / split-button ideas, standard easing (.2,0,0,1).
    - beercss (MIT): compact-CSS ideas (checked; nothing copied).  Elevation = M3 v1 shadow tokens.
@@ -170,6 +170,15 @@ input.check:checked,input.radio:checked{color:var(--primary);border-color:var(--
 input.check::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid var(--on-primary);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform var(--spatial-fast)}input.check:checked::after{transform:rotate(45deg) scale(1)}
 input.radio:checked{background:radial-gradient(circle,var(--primary) 0 5px,transparent 5.5px)}
 .opt{display:flex;align-items:center;gap:4px;cursor:pointer;min-height:48px}.opt>span{flex:1}
+/* Slider: <input type="range" class="slider">. 16px track, 4px bar handle with a 6px gap (shadow in --slider-bg) that
+   narrows while held. Fill comes from --v (0-100%): m3e.js keeps it in sync, or set style="--v:60%" yourself. */
+.slider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;--v:50%}
+.slider::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) var(--v),var(--secondary-cont) var(--v))}
+.slider::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) var(--v),var(--secondary-cont) var(--v))}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:44px;margin-top:-14px;border-radius:2px;background:var(--primary);box-shadow:0 0 0 6px var(--slider-bg,var(--surface));transition:width var(--spatial-fast)}
+.slider::-moz-range-thumb{width:4px;height:44px;border:0;border-radius:2px;background:var(--primary);box-shadow:0 0 0 6px var(--slider-bg,var(--surface));transition:width var(--spatial-fast)}
+.slider:active::-webkit-slider-thumb{width:2px}.slider:active::-moz-range-thumb{width:2px}
+.slider:focus-visible{outline:none}.slider:focus-visible::-webkit-slider-thumb{outline:3px solid var(--primary);outline-offset:4px}.slider:focus-visible::-moz-range-thumb{outline:3px solid var(--primary);outline-offset:4px}
 /* Progress: .bar (--p:0-100%), .bar.wavy, .bar.ind (indeterminate), .ring (spinner), .loader (morphing shapes) */
 .bar{position:relative;height:4px;border-radius:2px;background:var(--secondary-cont);overflow:hidden}.bar>i{position:absolute;inset:0 auto 0 0;width:var(--p,0%);border-radius:2px;background:var(--primary);transition:width var(--spatial)}
 .bar.ind>i{width:40%;animation:slide 1.6s var(--ease) infinite}@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}

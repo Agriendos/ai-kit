@@ -20,6 +20,8 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 
 **Text field**: `<label class="tf [outlined] [bad]"><input placeholder=" "><span>Label</span><small>Helper</small></label>`. The `placeholder=" "` (a space) is required for the floating label. `<textarea>` works the same.
 
+**Slider**: `<input type="range" class="slider">` (M3E: thick track, bar handle that narrows when held). Fill: m3e.js, or `style="--v:60%"`. On a non-surface background set `--slider-bg` to it.
+
 **Selection**: `<input class="switch" type="checkbox" role="switch">`, `<input class="check" type="checkbox">`, `<input class="radio" type="radio" name="g">`. Row with label: `<label class="opt"><input class="check" type="checkbox"><span>Text</span></label>`. Slider: plain `<input type="range">` (tinted by `accent-color`).
 
 **Progress**
@@ -46,7 +48,7 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 - Utilities: `.page`, `.stack` (column, 16px gap), `.row` (wrap row), `.grow`, `.muted`, `.err`, `.hero`, type classes, `.compact-only`, `.wide-only`, `[hidden]`.
 
 ## 2. Motion
-Source: Compose Material 3 expressive MotionScheme as listed in matraic/m3e (`MotionSchemeSprings.ts`: damping, stiffness for unit mass; durations from the M3 motion spec "Convert springs to curves"). I did not find an official Android/Compose file on this machine to cross-check; the m3e comments say they are copied from Compose `ExpressiveMotionTokens`. appoxy/material uses cubic-bezier approximations (`.22,1.25,.36,1` for spatial) instead.
+Source: Compose Material 3 expressive MotionScheme (verified 2026-12-10 against AndroidX `material3/tokens/ExpressiveMotionTokens.kt`; durations not in that source, unverified) as listed in matraic/m3e (`MotionSchemeSprings.ts`: damping, stiffness for unit mass; durations from the M3 motion spec "Convert springs to curves"). I did not find an official Android/Compose file on this machine to cross-check; the m3e comments say they are copied from Compose `ExpressiveMotionTokens`. appoxy/material uses cubic-bezier approximations (`.22,1.25,.36,1` for spatial) instead.
 
 | token (m3e.css) | use for | damping | stiffness | duration |
 |---|---|---|---|---|
