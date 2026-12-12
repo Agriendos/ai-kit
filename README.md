@@ -45,6 +45,21 @@ ai-kit help
 
 `ai-kit update` refuses to run while you have uncommitted changes in the clone (commit them first) and only fast-forwards.
 
+## Shipped skills
+
+- `offload`: hand cheap or bulk work to a helper AI (local or API).
+- `session-handoff`: save and resume work across sessions and tools.
+- `m3e`: build web pages in Material 3 Expressive style: a vanilla CSS kit, optional JS (snackbar, swipe actions, drag-to-reorder), a starter page and a seed-colour theme generator (needs Node).
+
+## Suggested extra skills (not shipped)
+
+Third-party, MIT-licensed, plain text. Read them before installing, and copy only the folders you want into your tool's skills folder (Claude Code: `~/.claude/skills/`).
+
+- [backnotprop/pstack](https://github.com/backnotprop/pstack) (Lauren Tan): `create-verification-skill` writes a project-specific skill that launches your app, drives it like a user and keeps the evidence; `maintain-verification-skill` keeps it current.
+- [emilkowalski/skills](https://github.com/emilkowalski/skills): web animation. `animate`, `interrupt-ui`, `animation-performance` and `review-animations` are the core set; much of the code is React (Motion), but the CSS and easing guidance applies anywhere.
+
+Every skill that can trigger itself adds its description to each session. To keep sessions lean, add `disable-model-invocation: true` to a skill's header so it runs only when you call it by name.
+
 ## Privacy and safety
 
 - Your answers and keys live in `~/.config/ai-kit/config` (mode 600), never in the repo. Keys are never put on a command line, and your AI is never told to read that file.
