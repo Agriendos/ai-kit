@@ -25,7 +25,7 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 **Selection**: `<input class="switch" type="checkbox" role="switch">`, `<input class="check" type="checkbox">`, `<input class="radio" type="radio" name="g">`. Row with label: `<label class="opt"><input class="check" type="checkbox"><span>Text</span></label>`. Slider: plain `<input type="range">` (tinted by `accent-color`).
 
 **Progress**
-- `<div class="bar" style="--p:60%"><i></i></div>`; `.wavy` = wavy active part (M3E signature); `.ind` = indeterminate.
+- `<div class="bar" style="--p:60%"><i></i></div>`; `.ind` = indeterminate. Wavy (M3E signature): `<div class="bar wavy" style="--p:60%" role="progressbar"></div>`; m3e.js draws the wave as an SVG path (round ends, grows in from flat, flat under reduced motion) and follows `--p`, so update the style, don't re-create the bar. Bars added after load: `m3e.wavy(bar)`. To creep smoothly between polls, animate `--p` yourself (rAF).
 - `<div class="loader"></div>` = M3E loading indicator (morphs between 6 shapes while turning; `.sm`). `<div class="ring"></div>` = plain spinner. Use `.loader` for waits over ~1s.
 
 **Navigation**

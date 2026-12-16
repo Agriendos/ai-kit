@@ -3,6 +3,7 @@
 //   m3e.swipe(row, {right, left})       .swipe row: drag .li sideways past 35% (or flick) to run right()/left()
 //   m3e.remove(row, text?)              collapse a row away, snackbar with Undo that puts it back
 //   .slider inputs: fill (--v) kept in sync automatically
+//   .bar.wavy progress: drawn automatically; bars added later: m3e.wavy(bar). Set its style --p and the wave follows
 //   m3e.reorder(list, onMove?)          drag rows (any height) by their .grip, with auto-scroll (or Up/Down on it); onMove(from, to)
 const m3e = (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -124,11 +125,30 @@ const m3e = (() => {
     });
   }
 
+  // M3E wavy progress as an SVG path: 40px wavelength, 3px amplitude ramping in over the first 10%, travels right, round ends.
+  // Reads the bar's inline --p every frame; stops once the bar has been out of the page for a second.
+  function wavy(b) {
+    if (b._wavy) return; b._wavy = true;
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS(s.namespaceURI, "path");
+    s.setAttribute("aria-hidden", "true"); s.append(path); b.append(s);
+    let gone = 0;
+    const frame = now => {
+      if (!b.isConnected) { gone ||= now; if (now - gone > 1000) { b._wavy = false; s.remove(); return; } } else gone = 0;
+      const q = Math.min(1, Math.max(0, parseFloat(b.style.getPropertyValue("--p")) / 100 || 0)), still = calm();
+      const w = b.clientWidth * q, amp = still ? 0 : 3 * Math.min(1, q / .1), ph = still ? 0 : now / 1000 * 2 * Math.PI;
+      const y = x => (5 + amp * Math.sin(x / 40 * 2 * Math.PI - ph)).toFixed(2), end = Math.max(2, w - 2);
+      let d = "M2 " + y(2); for (let x = 4; x < end; x += 2) d += "L" + x + " " + y(x);
+      path.setAttribute("d", w < 4 ? "" : d + "L" + end.toFixed(1) + " " + y(end));
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   // .slider fill: --v follows the value (also for sliders added later, on first input)
   const fill = s => s.style.setProperty("--v", (s.value - (s.min || 0)) / ((s.max || 100) - (s.min || 0)) * 100 + "%");
   document.addEventListener("input", e => { if (e.target.matches?.(".slider")) fill(e.target); });
-  const init = () => document.querySelectorAll(".slider").forEach(fill);
+  const init = () => { document.querySelectorAll(".slider").forEach(fill); document.querySelectorAll(".bar.wavy").forEach(wavy); };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 
-  return { snack, swipe, remove, reorder };
+  return { snack, swipe, remove, reorder, wavy };
 })();
