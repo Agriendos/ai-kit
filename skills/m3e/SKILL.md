@@ -10,6 +10,7 @@ Files (all in this skill's folder):
 - `starter.html`: working page with every component, theme picker, dark mode, swipe row. Copy it as the new app's `index.html` and delete what you don't need. Needs `m3e.css` and `roboto-flex.woff2` next to it (or inline the CSS in a `<style>` for a single-file artifact; the font is optional).
 - `m3e.js` (optional, ~100 lines, no deps): `m3e.snack`, `m3e.swipe`, `m3e.remove` (with Undo), `m3e.reorder` (drag handle). Copy it next to the page.
 - `GUIDE.md`: cheat-sheet (class -> HTML), motion, theming, layout, accessibility. Read the section you need, not all of it.
+- `m3color.js` (optional, ~70 KB, loaded only when used): makes a palette in the browser from any colour, for a "Yours" swatch + `.hue` slider (starter.html has one). Copy it next to the page.
 - `scripts/theme.mjs '#seed'`: prints colour tokens for any seed colour. `scripts/check.mjs '#seed'`: contrast check.
 
 ## Starting a new page

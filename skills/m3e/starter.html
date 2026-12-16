@@ -142,7 +142,7 @@
 <dialog id="dlg"><div class="hero-icon"><svg style="width:24px;height:24px"><use href="#i-del"/></svg></div><h3>Delete item?</h3><p>This cannot be undone. Dialogs are rounded 28px.</p>
   <form method="dialog" class="actions"><button class="btn">Cancel</button><button class="btn filled">Delete</button></form></dialog>
 <dialog id="sheet" class="sheet"><div class="handle"></div><h4 class="title-m" style="margin-bottom:14px">Colour theme</h4>
-  <div class="swatches" id="swatches"></div><div class="bgroup" id="mode" role="radiogroup" aria-label="Mode" style="margin-top:20px">
+  <div class="swatches" id="swatches"></div><input type="range" class="hue" id="hue" min="0" max="359" value="35" aria-label="Your colour's hue" hidden><div class="bgroup" id="mode" role="radiogroup" aria-label="Mode" style="margin-top:20px">
   <button role="radio" data-m="system">System</button><button role="radio" data-m="light">Light</button><button role="radio" data-m="dark">Dark</button></div></dialog>
 
 <script src="m3e.js"></script>
@@ -151,6 +151,8 @@ const ROLES="surface,sc-low,sc,sc-high,sc-highest,on-surface,on-surface-var,outl
 const THEMES={"Amber":{"seed":"#D4881E","l":"fff8f4,fff1e6,faebe0,f4e6da,eee0d5,211a14,50453a,827568,d4c4b5,835415,ffffff,ffddba,673d00,715a41,ffffff,fdddbd,58432b,55633c,ffffff,d9e9b7,3e4b26,ba1a1a,ffffff,ffdad6,93000a,372f27,fdeee3,faba72","d":"18120c,211a14,251e17,302921,3b332c,eee0d5,d4c4b5,9d8e81,50453a,faba72,482900,673d00,ffddba,e0c1a3,3f2d17,58432b,fdddbd,bdcd9d,283412,3e4b26,d9e9b7,ffb4ab,690005,93000a,ffdad6,eee0d5,372f27,835415"},"Coral":{"seed":"#E5533D","l":"fff8f6,fff0ee,fceae7,f7e4e1,f1dfdb,231918,534340,857370,d8c2be,904b3f,ffffff,ffdad4,733429,775651,ffffff,ffdad4,5d3f3a,6f5c2e,ffffff,fae0a6,564519,ba1a1a,ffffff,ffdad6,93000a,392e2c,ffedea,ffb4a7","d":"1a1110,231918,271d1c,322826,3d3230,f1dfdb,d8c2be,a08c89,534340,ffb4a7,561e15,733429,ffdad4,e7bdb5,442a25,5d3f3a,ffdad4,ddc48c,3d2e04,564519,fae0a6,ffb4ab,690005,93000a,ffdad6,f1dfdb,392e2c,904b3f"},"Plum":{"seed":"#8E4EC6","l":"fff7fe,faf1f9,f4ebf3,eee6ed,e8e0e8,1e1a20,4b454d,7c757e,cdc4ce,705289,ffffff,f1daff,573a70,665a6f,ffffff,eeddf6,4e4256,805156,ffffff,ffdadc,663a3f,ba1a1a,ffffff,ffdad6,93000a,332f35,f7eef6,dcb9f8","d":"151217,1e1a20,221e24,2c292e,373339,e8e0e8,cdc4ce,968e98,4b454d,dcb9f8,3f2358,573a70,f1daff,d1c1d9,372c3f,4e4256,eeddf6,f3b7bc,4c252a,663a3f,ffdadc,ffb4ab,690005,93000a,ffdad6,e8e0e8,332f35,705289"},"Ocean":{"seed":"#2F6FD6","l":"f9f9ff,f3f3fa,eeedf4,e8e7ef,e2e2e9,1a1b20,44474f,75777f,c5c6d0,445e91,ffffff,d8e2ff,2b4678,575e71,ffffff,dbe2f9,3f4759,715573,ffffff,fcd7fb,583e5b,ba1a1a,ffffff,ffdad6,93000a,2f3036,f0f0f7,aec6ff","d":"111318,1a1b20,1e1f25,282a2f,33353a,e2e2e9,c5c6d0,8e9099,44474f,aec6ff,112f60,2b4678,d8e2ff,bfc6dc,293041,3f4759,dbe2f9,debcdf,402843,583e5b,fcd7fb,ffb4ab,690005,93000a,ffdad6,e2e2e9,2f3036,445e91"},"Teal":{"seed":"#1E9E8F","l":"f4fbf8,eff5f2,e9efec,e3eae7,dde4e1,161d1b,3f4946,6f7977,bec9c5,006b60,ffffff,9ef2e3,005048,4a635e,ffffff,cce8e2,334b47,456179,ffffff,cce5ff,2d4960,ba1a1a,ffffff,ffdad6,93000a,2b3230,ecf2ef,82d5c8","d":"0e1513,161d1b,1a211f,252b2a,303634,dde4e1,bec9c5,899390,3f4946,82d5c8,003731,005048,9ef2e3,b1ccc6,1c3531,334b47,cce8e2,adcae5,143349,2d4960,cce5ff,ffb4ab,690005,93000a,ffdad6,dde4e1,2b3230,006b60"},"Forest":{"seed":"#4C8C3A","l":"f8faf0,f2f5eb,ecefe5,e7e9df,e1e4da,191d17,43483f,73796e,c3c8bc,416835,ffffff,c2efae,2a4f1f,54624d,ffffff,d7e8cc,3d4b36,386668,ffffff,bcebed,1e4e50,ba1a1a,ffffff,ffdad6,93000a,2e322b,eff2e8,a6d394","d":"11140f,191d17,1d211b,272b25,32362f,e1e4da,c3c8bc,8d9387,43483f,a6d394,13380a,2a4f1f,c2efae,bbcbb1,273421,3d4b36,d7e8cc,a0cfd1,003739,1e4e50,bcebed,ffb4ab,690005,93000a,ffdad6,e1e4da,2e322b,416835"}};
 const $ = id => document.getElementById(id), store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
 const q = new URLSearchParams(location.search), root = document.documentElement, mq = matchMedia("(prefers-color-scheme: dark)");
+// "Yours": palette made in the browser from a hue (m3color.js, loaded only when used), cached so start-up needs no module
+try { const c = JSON.parse(store.get("custom")), ok = v => /^[0-9a-f]{6}(,[0-9a-f]{6}){27}$/.test(v); if (ok(c.l) && ok(c.d) && c.hue >= 0) THEMES.Yours = c; } catch {}
 let theme = q.get("theme") || store.get("theme"), mode = q.has("dark") ? "dark" : q.has("light") ? "light" : store.get("mode") || "system";
 if (!THEMES[theme]) theme = "Amber";
 function apply() {   // palette = inline custom properties on <html>; data-theme forces light/dark, none follows the OS
@@ -160,12 +162,27 @@ function apply() {   // palette = inline custom properties on <html>; data-theme
   document.querySelector("meta[name=theme-color]").content = "#" + v[0];
   document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-checked", b.dataset.m === mode));
   document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-checked", b.dataset.t === theme));
+  $("hue").hidden = theme !== "Yours";
   $("roles").innerHTML = [["primary", "on-primary"], ["primary-cont", "on-primary-cont"], ["secondary-cont", "on-secondary-cont"], ["tertiary-cont", "on-tertiary-cont"], ["sc-high", "on-surface"], ["error-cont", "on-error-cont"]].map(([r, on]) => `<span class="swatch" style="background:var(--${r});color:var(--${on})">${r}</span>`).join("");  // each role on its own on- partner
 }
-$("swatches").innerHTML = Object.entries(THEMES).map(([n, t]) => `<div><button class="sw" role="radio" data-t="${n}" aria-label="${n}" style="background:${t.seed}"><svg><use href="#i-check"/></svg></button><div class="label-m muted" style="text-align:center;margin-top:4px">${n}</div></div>`).join("");
-$("swatches").onclick = e => { const b = e.target.closest(".sw"); if (b) { theme = b.dataset.t; store.set("theme", theme); apply(); } };
+function drawSwatches() {
+  const all = { ...THEMES, Yours: THEMES.Yours || { seed: "conic-gradient(#d92626,#d9d926,#26d926,#26d9d9,#2626d9,#d926d9,#d92626)" } };
+  $("swatches").innerHTML = Object.entries(all).map(([n, t]) => `<div><button class="sw" role="radio" data-t="${n}" aria-label="${n === "Yours" ? "Your colour" : n}" style="background:${t.seed}"><svg><use href="#i-check"/></svg></button><div class="label-m muted" style="text-align:center;margin-top:4px">${n}</div></div>`).join("");
+  if (THEMES.Yours) $("hue").value = THEMES.Yours.hue;
+  apply();
+}
+async function makeYours(hue, redraw) {   // live while dragging; swatches redrawn on release
+  try { const { scheme, hueSeed } = await import("./m3color.js"), seed = hueSeed(hue), list = d => { const o = scheme(seed, d); return ROLES.map(r => o[r].slice(1)).join(","); };
+    THEMES.Yours = { seed, hue, l: list(false), d: list(true) }; store.set("custom", JSON.stringify(THEMES.Yours));
+    theme = "Yours"; store.set("theme", theme); redraw ? drawSwatches() : apply();
+  } catch { m3e.snack("Couldn't load m3color.js"); }
+}
+$("swatches").onclick = e => { const b = e.target.closest(".sw"); if (!b) return;
+  if (b.dataset.t === "Yours" && !THEMES.Yours) return makeYours(+$("hue").value, true);
+  theme = b.dataset.t; store.set("theme", theme); apply(); };
+$("hue").oninput = e => makeYours(+e.target.value, false); $("hue").onchange = e => makeYours(+e.target.value, true);
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; store.set("mode", mode); apply(); } };
-mq.addEventListener("change", apply); apply();
+mq.addEventListener("change", apply); drawSwatches();
 $("themebtn").onclick = () => $("sheet").showModal();
 $("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };   // tap the scrim
 $("b-dlg").onclick = () => $("dlg").showModal(); $("b-sheet").onclick = () => $("sheet").showModal();

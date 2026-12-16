@@ -236,6 +236,11 @@ dialog.full{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:12px}
 .sw{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:var(--shape-full);transition:border-radius var(--spatial-fast),transform var(--effects)}.sw:active{transform:scale(.9)}.sw[aria-checked=true]{border-radius:var(--shape-l)}
 .sw svg{position:absolute;inset:0;margin:auto;color:#fff;opacity:0;transition:opacity var(--effects);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.sw[aria-checked=true] svg{opacity:1}
+/* Hue slider for a "your colour" swatch: <input type="range" class="hue" min="0" max="359">. Tonal Spot keeps only the seed's hue,
+   so this is the whole picker (m3color.js hueSeed + scheme). Native <input type=color> is a poor preset list on Firefox Android. */
+.hue{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:8px 0 0;background:linear-gradient(to right,hsl(0 70% 50%),hsl(60 70% 50%),hsl(120 70% 50%),hsl(180 70% 50%),hsl(240 70% 50%),hsl(300 70% 50%),hsl(359 70% 50%)) center/100% 16px no-repeat;border-radius:var(--shape-full);touch-action:none}
+.hue::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.hue::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.hue::-moz-range-track{background:none}
 /* Layout: list-detail (>=840px two panes) */
 .listdetail{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}@media (min-width:840px){.listdetail{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}}
 @media (min-width:600px){body:has(.rail) .appbar{padding-left:84px}.page.with-rail{margin-left:max(80px,calc((100vw - 1000px)/2 + 80px))}}
