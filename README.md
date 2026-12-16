@@ -5,7 +5,7 @@ One command, a few plain questions, and every question can be skipped with Enter
 
 ## Install (about 5 minutes)
 
-You need `bash`, `curl`, `jq` and `git`. Works on Linux, macOS and WSL.
+You need `bash`, `curl`, `jq` and `git`. Works on Linux and WSL (macOS likely, untested).
 
 ```bash
 git clone https://github.com/Agriendos/ai-kit.git
