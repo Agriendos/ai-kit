@@ -65,6 +65,7 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 - Stagger entrance: `animation: rise var(--spatial) both; animation-delay: calc(var(--i) * 35ms)` with `--i` = index (set inline). Cap at ~12 items, then no delay.
 - Press = shape morph + `scale(.9)` style squash only for tiny targets (swatches). Don't animate layout properties of big containers.
 - Loader: 6 shapes x 650ms with one spring per step, one full turn per cycle (m3e uses 7 shapes, 4.55s).
+- One-shot animation on click (a refresh icon's spin): add a class that runs a keyframe animation; to replay, remove it, read `el.offsetWidth`, add it again; remove it on `animationend`. A `:active` rotate only moves while the button is held and snaps back on release.
 - Kill switch: `prefers-reduced-motion` removes every animation/transition (last rule in m3e.css).
 
 ## 3. Colour theming
@@ -102,3 +103,16 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 8. Vibrant containers: FAB, toolbar and selected states in `primary-cont` / `secondary-cont`, filled primary for the one main action.
 9. Floating toolbar and FAB menu rather than static button rows.
 10. Big, bold, tinted headline over tonal surfaces: contrast of scale, not of decoration.
+
+## 7. Restyling an existing app (through its custom CSS/JS hook)
+- Recolour through the app's own palette variables (map them to role tokens) rather than restyling each element. Raise specificity with an attribute selector (`html[class]`) instead of `!important`.
+- Target the app's stable hooks (semantic classes, ids). Utility classes (Tailwind) change between releases.
+- Tailwind's reset sets `<dialog>` margin to 0, so a dialog sits top-left: add `dialog{margin:auto}`.
+- A tooltip inside an `overflow:hidden` panel is clipped: put it below the target (`top:calc(100% + 4px);bottom:auto`).
+- When a card grows extra content (stats, chips), the whole card opens the link, not just its title; clicks on the card's own buttons don't.
+- A CDN in front (e.g. Cloudflare) caches `.js`/`.css`: bypass the cache for that host or version the URLs, or edits never show.
+
+## 8. Icons and caching
+- Long-cached files (icons, scripts): put a content hash in the link (`icon.png?v=<sha1 first 8>`), worked out at build or start-up, so a new file shows at once. A fixed link keeps the old icon for the whole cache time.
+- An https page blocks `http://` images. An icon that must show while its own app is down (launchers, dashboards) or on https: embed it, `data:image/png;base64,...` (a 128px PNG cut to 32-64 colours is about 2-3 KB).
+- App icon in M3E: keep the app's own logo, put it on an expressive shape (cookie, scallop) in `primary-cont` with the logo in `on-primary-cont`; show folds and overlaps with a deeper tone of the same hue, not outlines. SVG `clipPath` takes shapes only (no `<g>`): put the transform on the path.
