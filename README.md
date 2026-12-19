@@ -48,7 +48,7 @@ ai-kit help
 ## Shipped skills
 
 - `offload`: hand cheap or bulk work to a helper AI (local or API).
-- `session-handoff`: save and resume work across sessions and tools.
+- `session-handoff`: save and resume work across sessions and tools, or say "catch me up" for a 4-line status of a project.
 - `m3e`: build web pages in Material 3 Expressive style: a vanilla CSS kit, optional JS (snackbar, swipe actions, drag-to-reorder), a starter page and a seed-colour theme generator (needs Node).
 
 ## Suggested extra skills (not shipped)

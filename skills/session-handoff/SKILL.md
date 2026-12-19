@@ -1,6 +1,6 @@
 ---
 name: session-handoff
-description: Write or read a HANDOFF.md so work survives usage limits, a cleared chat, or a switch between AI tools. Use when the user says "handoff", "wrap up", "save progress", when nearing a usage limit, before clearing the chat, at any natural breakpoint in long work (milestone done, tests green, new phase, chat grown large), or at the start of a session when a HANDOFF.md exists in the project.
+description: Write or read a HANDOFF.md so work survives usage limits, a cleared chat, or a switch between AI tools. Use when the user says "handoff", "wrap up", "save progress", when nearing a usage limit, before clearing the chat, at any natural breakpoint in long work (milestone done, tests green, new phase, chat grown large), or at the start of a session when a HANDOFF.md exists in the project. Also when the user says "catch me up" on a project.
 ---
 
 # Session handoff
@@ -29,3 +29,14 @@ If a gotcha is a lasting fact about the project, add it to the project's AGENTS.
 
 ## Reading a handoff
 At the start of a session, if `HANDOFF.md` exists, read it first, confirm the next step with the user in one line, then continue.
+
+## "Catch me up" (on a project)
+For the user, not for a new agent: get them back into a project fast. Read-only unless they say go.
+1. Read HANDOFF.md, AGENTS.md (and anything it says to read at session start), `git status -s`, `git log --oneline -10`, unmerged branches, stray worktrees.
+2. Check the handoff is still true: next steps already done in later commits? Work obsolete?
+3. Reply in 4 lines, plain English, no commit logs:
+   - **What this is:** one sentence.
+   - **Where it's at:** what works, last change (date), anything uncommitted or stale.
+   - **What's left:** 1-3 bullets.
+   - **Next step:** one action or decision, recommendation first.
+If something looks dead (stale branch, finished work in progress), suggest dropping it; don't delete without the user's OK.
