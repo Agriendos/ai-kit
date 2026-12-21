@@ -14,6 +14,7 @@ One or two lines on what this project is for.
 -
 
 ## How to check it works
+(A command that prints pass or fail, e.g. `bash tests/run.sh`.)
 -
 
 <!--
