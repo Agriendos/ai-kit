@@ -67,6 +67,7 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 - Things leaving (dialogs) use `--ease-exit` and are quicker than their entrance.
 - Loader: 6 shapes x 650ms with one spring per step, a full turn every 4666ms (Compose has the same timing with 7 shapes).
 - One-shot animation on click (a refresh icon's spin): add a class that runs a keyframe animation; to replay, remove it, read `el.offsetWidth`, add it again; remove it on `animationend`. A `:active` rotate only moves while the button is held and snaps back on release.
+- Centre anything that pops in with `translate:-50%`, not `transform`: `pop` animates `transform`, so a transform-centred box slides in from the side. A sheet on a spring lifts off the edge for a moment; `.sheet` fills that gap with a solid shadow below it.
 - Kill switch: `prefers-reduced-motion` removes every animation/transition (last rule in m3e.css).
 
 ## 3. Colour theming
