@@ -6,16 +6,16 @@ description: Build or restyle any web app, page or artifact UI in Material 3 / M
 # M3E web kit (vanilla CSS, no build, no JS dependency)
 
 Files (all in this skill's folder):
-- `m3e.css`: tokens (colour light+dark, shape, type, spacing, elevation, spring motion) + ~35 components. ~36 KB: **copy it, don't read it**. Look up class names in GUIDE.md or `grep -n "^/\* " m3e.css`.
+- `m3e.css`: tokens (colour light+dark, shape, type, spacing, elevation, spring motion) + ~35 components. ~40 KB: **copy it, don't read it**. Look up class names in GUIDE.md or `grep -n "^/\* " m3e.css`.
 - `starter.html`: working page with every component, theme picker, dark mode, swipe row. Copy it as the new app's `index.html` and delete what you don't need. Needs `m3e.css` and `roboto-flex.woff2` next to it (or inline the CSS in a `<style>` for a single-file artifact; the font is optional).
-- `m3e.js` (optional, ~100 lines, no deps): `m3e.snack`, `m3e.swipe`, `m3e.remove` (with Undo), `m3e.reorder` (drag handle). Copy it next to the page.
+- `m3e.js` (optional, ~190 lines, no deps): dialogs that animate out, `m3e.snack`, `m3e.swipe`, `m3e.remove` (with Undo), `m3e.reorder` (drag handle). Copy it next to the page.
 - `GUIDE.md`: cheat-sheet (class -> HTML), motion, theming, layout, accessibility. Read the section you need, not all of it.
-- `m3color.js` (optional, ~70 KB, loaded only when used): makes a palette in the browser from any colour, for a "Yours" swatch + `.hue` slider (starter.html has one). Copy it next to the page.
+- `m3color.js` (optional, ~50 KB, loaded only when used): makes a palette in the browser from any colour, for a "Yours" swatch + `.hue` slider (starter.html has one). Copy it next to the page.
 - `scripts/theme.mjs '#seed'`: prints colour tokens for any seed colour. `scripts/check.mjs '#seed'`: contrast check.
 
 ## Starting a new page
 1. `cp <skill folder>/{m3e.css,m3e.js,roboto-flex.woff2,starter.html} <project>/` (rename starter to index.html).
-2. Keep the `<meta viewport ... viewport-fit=cover>`, the `THEMES`/`apply()` script if the app has a theme picker; otherwise paste one `theme.mjs` block into the CSS.
+2. Keep the `<meta viewport ... viewport-fit=cover, interactive-widget=resizes-content>`, and the `THEMES`/`paint()` script in `<head>` (a saved theme shows at the first paint) plus `apply()` if the app has a theme picker; otherwise paste one `theme.mjs` block into the CSS.
 3. Build with the classes in GUIDE.md section 1. Add page CSS after the link, using tokens (`var(--primary)`), never raw hex.
 4. Inlining m3e.js for a single-file page? Test the inlined file, not the source: a literal `</script>` anywhere in inlined JS (even a comment) ends the script early.
 5. Open it in headless Chrome and look at a light + a dark screenshot before saying it's done.
@@ -30,10 +30,11 @@ Files (all in this skill's folder):
 7. Hover/focus/press = state layers (already on every component; add `.sl` to custom ones). Keep `:focus-visible` outlines.
 8. Touch targets >= 48px, text contrast >= 4.5:1, one primary action per screen (FAB or filled button).
 9. Layout: `.page` (max 1000px, safe-area aware); phones get `.navbar`, >=600px `.rail`; two panes (`.listdetail`) from 840px.
-10. Feedback goes in a snackbar with Undo, not `alert()`. Destructive = dialog or undo. Empty and error states get a `.state` with a blob.
+10. Undo beats asking: do reversible things at once with Undo in the snackbar; a dialog only where nothing can bring it back; never `alert()`/`confirm()`. Never fail silently: "Couldn't ..." and why. Empty and error states get a `.state` with a blob; empty says what to do next, error has Retry.
 11. New seed colour: `node scripts/theme.mjs '#hex'`, paste into the CSS (or the THEMES table), run `scripts/check.mjs`.
+12. One way to do each thing: before adding a class, helper or value, look for the existing one. In a bigger app, keep a short table in its DESIGN.md ("for X use Y").
 
 ## Don'ts
 No Tailwind/Bootstrap mixed in, no box-shadow-heavy cards, no `transition: all`, no 999px radius on animated shapes, no icon fonts (inline SVG `<symbol>` sprite as in starter.html).
 
-See GUIDE.md for: 1 components, 2 motion, 3 theming, 4 layout, 5 accessibility, 6 signature moves.
+See GUIDE.md for: 1 components, 2 motion, 3 theming, 4 layout, 5 accessibility, 6 signature moves, 7 restyling an existing app, 8 icons and caching, 9 on-purpose differences from the spec (don't "fix" those).

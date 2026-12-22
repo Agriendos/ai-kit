@@ -1,5 +1,7 @@
 // m3e.js: optional behaviours for m3e.css (no dependencies). Load with a script tag (src="m3e.js") or paste it inline.
-//   m3e.snack(text, undoFn?)            snackbar; with undoFn it shows Undo and stays 6 s
+//   every <dialog>                      animates out (close(), Esc, form method=dialog), starts on its title, is named by it. To keep one
+//                                       open on Esc (unsaved text), preventDefault() its "cancel" event before the first showModal()
+//   m3e.snack(text, undoFn?)            snackbar; with undoFn it shows Undo and stays 6 s. Sits above an open dialog
 //   m3e.swipe(row, {right, left})       .swipe row: drag .li sideways past 35% (or flick) to run right()/left()
 //   m3e.remove(row, text?)              collapse a row away, snackbar with Undo that puts it back
 //   .slider inputs: fill (--v) kept in sync automatically
@@ -11,12 +13,40 @@ const m3e = (() => {
 
   let sn, snT;
   function snack(text, undo) {
-    if (!sn) { sn = document.createElement("div"); sn.className = "snack"; sn.setAttribute("role", "status"); document.body.append(sn); }
+    if (!sn) { sn = document.createElement("div"); sn.className = "snack"; sn.setAttribute("role", "status"); sn.popover = "manual"; document.body.append(sn); }
     const t = document.createElement("span"); t.textContent = text; sn.replaceChildren(t);
     const hide = () => { sn.hidden = true; };
     if (undo) { const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Undo"; b.onclick = () => { hide(); undo(); }; sn.append(b); }
-    sn.hidden = false; sn.style.animation = "none"; void sn.offsetWidth; sn.style.animation = "";  // replay the pop on every call
+    sn.hidden = false;
+    if (sn.showPopover) {   // top layer, above any open dialog; moved inside that dialog, or the modal would make Undo untappable
+      if (sn.matches(":popover-open")) sn.hidePopover();
+      const host = [...document.querySelectorAll("dialog:modal:not(.closing)")].pop() || document.body; if (sn.parentNode !== host) host.append(sn);
+      sn.showPopover();
+    }
+    sn.style.animation = "none"; void sn.offsetWidth; sn.style.animation = "";  // replay the pop on every call
     clearTimeout(snT); snT = setTimeout(hide, undo ? 6000 : 4000);
+  }
+
+  // Dialogs animate out: close() plays .closing first, then really closes (Firefox lacks CSS overlay exit transitions)
+  { const P = HTMLDialogElement.prototype, close = P.close, show = P.showModal, ready = new WeakSet();
+    P.close = function (...v) {   // v: the optional return value
+      if (!this.open || this._out) return; if (calm()) return close.apply(this, v);
+      this.classList.add("closing");
+      const end = e => e.target === this && done(), done = () => {
+        this.removeEventListener("animationend", end); if (this._out !== done) return; this._out = null; this.classList.remove("closing"); close.apply(this, v); };
+      this._out = done; this.addEventListener("animationend", end); setTimeout(done, 400);   // fallback if no animation runs
+    };
+    P.showModal = function () {
+      if (this._out) { this._out = null; this.classList.remove("closing"); return; }   // reopened mid-close: stay open
+      const h = this.querySelector("h3,h4");
+      if (!ready.has(this)) { ready.add(this);
+        this.addEventListener("cancel", e => { if (e.target === this && !e.defaultPrevented) { e.preventDefault(); this.close(); } });
+        this.addEventListener("submit", e => { if ((e.submitter?.getAttribute("formmethod") || e.target.getAttribute("method"))?.toLowerCase() === "dialog" && !e.defaultPrevented) { e.preventDefault(); this.close(...(e.submitter?.hasAttribute("value") ? [e.submitter.value] : [])); } });
+        if (h && !this.matches("[aria-label],[aria-labelledby]")) { h.id ||= "dlg-" + Math.random().toString(36).slice(2); this.setAttribute("aria-labelledby", h.id); }
+      }
+      show.call(this);
+      if (h && document.activeElement?.tagName === "BUTTON" && !document.activeElement.autofocus) { h.tabIndex = -1; h.focus(); }   // start on the title, not a ringed first button
+    };
   }
 
   function remove(row, text = "Deleted") {
@@ -37,15 +67,16 @@ const m3e = (() => {
     li.addEventListener("pointerdown", e => { if (e.target.closest(".grip")) return; sx = e.clientX; sy = e.clientY; st = e.timeStamp; dx = 0; mode = "?"; li.classList.remove("snap"); });
     li.addEventListener("pointermove", e => {
       if (!mode) return; const mx = e.clientX - sx, my = e.clientY - sy;
-      if (mode === "?" && Math.hypot(mx, my) > 8) { mode = Math.abs(mx) > Math.abs(my) && (mx > 0 ? right : left) ? "h" : null; if (mode) { li.setPointerCapture(e.pointerId); sx = e.clientX; } }
+      if (mode === "?" && Math.hypot(mx, my) > 8) { mode = Math.abs(mx) > Math.abs(my) && (mx > 0 ? right : left) ? "h" : null; if (mode) { li.setPointerCapture(e.pointerId); sx = e.clientX; st = e.timeStamp; } }   // re-anchor: no 8px jump
       if (mode !== "h") return;
       dx = e.clientX - sx; if ((dx > 0 && !right) || (dx < 0 && !left)) dx = 0;
       li.style.transform = `translateX(${dx}px)`; if (fav) fav.style.opacity = dx > 0 ? 1 : 0; if (del) del.style.opacity = dx < 0 ? 1 : 0;
-      const now = Math.abs(dx) > row.clientWidth * .35; if (now !== armed) { armed = now; (dx > 0 ? fav : del)?.classList.toggle("armed", armed); buzz(); }
+      const now = Math.abs(dx) > row.clientWidth * .35; if (now !== armed) { armed = now; (dx > 0 ? fav : del)?.classList.toggle("armed", armed); if (armed) buzz(); }
     });
     const end = e => {
       if (mode === "h") {
-        const flick = Math.abs(dx) > 40 && Math.abs(dx) / (e.timeStamp - st) > .6, go = armed || flick, dir = dx > 0 ? right : left;
+        const flick = Math.abs(dx) > 48 && Math.abs(dx) / Math.max(1, e.timeStamp - st) > .6, go = e.type === "pointerup" && (armed || flick),   // pointercancel = the browser took over: put it back, never act
+          dir = dx > 0 ? right : left;
         const stop = ev => ev.preventDefault(); li.addEventListener("click", stop, { once: true, capture: true });
         setTimeout(() => li.removeEventListener("click", stop, true), 50);  // eat only the click this swipe makes, not the next real tap
         li.classList.add("snap");
@@ -57,6 +88,7 @@ const m3e = (() => {
       mode = null;
     };
     li.addEventListener("pointerup", end); li.addEventListener("pointercancel", end);
+    li.addEventListener("touchmove", e => { if (mode === "h") e.preventDefault(); }, { passive: false });   // a sideways swipe owns the finger: vertical drift can't start a scroll
   }
 
   // Rows may differ in height. Drag auto-scrolls the page (or the nearest scrollable parent) near the top/bottom edge.
@@ -80,7 +112,7 @@ const m3e = (() => {
       const g = e.target.closest(".grip"); if (!g || !list.contains(g)) return;
       e.preventDefault(); e.stopPropagation(); try { g.setPointerCapture(e.pointerId); } catch {}
       const rs = rows(), row = rs.find(r => r.contains(g)), from = rs.indexOf(row), sc = scroller(), s0 = sc.scrollTop, sy = e.clientY;
-      rs.forEach(r => { r.classList.remove("settle"); r.style.transition = "none"; r.style.transform = ""; });   // grabbed mid-settle: end it so rows measure true
+      rs.forEach(r => { r.classList.remove("settle"); r.style.transition = "none"; r.style.transform = ""; r.style.animation = "none"; });   // grabbed mid-settle: end it so rows measure true; the entrance must not replay after the move
       const box = rs.map(r => { const b = r.getBoundingClientRect(); return { top: b.top + s0, h: b.height }; });   // page coordinates at drag start
       const gap = rs.length > 1 ? Math.abs(box[1].top - box[0].top) - box[0].h : 0, me = box[from];
       rs.forEach(r => r.style.transition = "");
@@ -125,7 +157,7 @@ const m3e = (() => {
     });
   }
 
-  // M3E wavy progress as an SVG path: 40px wavelength, 3px amplitude ramping in over the first 10%, travels right, round ends.
+  // M3E wavy progress as an SVG path: 40px wavelength, 3px amplitude ramping in over the first 10% and out over the last 5%, travels right, round ends.
   // Reads the bar's inline --p every frame; stops once the bar has been out of the page for a second.
   function wavy(b) {
     if (b._wavy) return; b._wavy = true;
@@ -135,7 +167,7 @@ const m3e = (() => {
     const frame = now => {
       if (!b.isConnected) { gone ||= now; if (now - gone > 1000) { b._wavy = false; s.remove(); return; } } else gone = 0;
       const q = Math.min(1, Math.max(0, parseFloat(b.style.getPropertyValue("--p")) / 100 || 0)), still = calm();
-      const w = b.clientWidth * q, amp = still ? 0 : 3 * Math.min(1, q / .1), ph = still ? 0 : now / 1000 * 2 * Math.PI;
+      const w = b.clientWidth * q, amp = still ? 0 : 3 * Math.min(1, q / .1, (1 - q) / .05), ph = still ? 0 : now / 1000 * 2 * Math.PI;
       const y = x => (5 + amp * Math.sin(x / 40 * 2 * Math.PI - ph)).toFixed(2), end = Math.max(2, w - 2);
       let d = "M2 " + y(2); for (let x = 4; x < end; x += 2) d += "L" + x + " " + y(x);
       path.setAttribute("d", w < 4 ? "" : d + "L" + end.toFixed(1) + " " + y(end));
