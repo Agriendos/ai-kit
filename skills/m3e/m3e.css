@@ -55,7 +55,7 @@ a{color:var(--primary)}
 h1,h2,h3,h4,p{margin:0}
 :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 [hidden]{display:none!important}
-.page{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(120px + var(--nb,0px) + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-x:clip}
 .stack{display:flex;flex-direction:column;gap:var(--s4)}.row{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}.grow{flex:1;min-width:0}
 /* Type scale: size/line/weight/tracking. .emph = emphasized (heavier + wider with Roboto Flex) */
 .display-l{font:400 57px/64px var(--font);letter-spacing:-.25px}.display-m{font:400 45px/52px var(--font);letter-spacing:0}.display-s{font:400 36px/44px var(--font);letter-spacing:0}
@@ -107,7 +107,7 @@ h1,h2,h3,h4,p{margin:0}
 .fab{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;min-width:56px;padding:0 16px;border:0;border-radius:var(--shape-l);background:var(--primary-cont);color:var(--on-primary-cont);font:500 14px/20px var(--font);letter-spacing:.1px;box-shadow:var(--e3);transition:border-radius var(--spatial-fast),box-shadow var(--effects)}
 .fab:active,.fab[aria-expanded=true]{border-radius:var(--shape-xl)}.fab.sm{height:40px;min-width:40px;padding:0 8px;border-radius:var(--shape-m)}.fab.m{height:80px;min-width:80px;border-radius:var(--shape-li)}.fab.m svg{width:28px;height:28px}.fab.lg{height:96px;min-width:96px;border-radius:var(--shape-xl)}.fab.lg svg{width:36px;height:36px}
 .fab.filled{background:var(--primary);color:var(--on-primary)}.fab.tertiary{background:var(--tertiary-cont);color:var(--on-tertiary-cont)}
-.dock,.fabmenu{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:6}
+.dock,.fabmenu{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + var(--nb,0px) + env(safe-area-inset-bottom));z-index:6}
 .fabmenu{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.fabmenu .items{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:4px}
 .fabmenu .items>*{--i:0;opacity:0;transform:translateY(16px) scale(.8);transform-origin:right bottom;pointer-events:none;transition:opacity var(--effects),transform var(--spatial-fast);transition-delay:0ms}
 .fabmenu:has([aria-expanded=true]) .items>*{opacity:1;transform:none;pointer-events:auto;transition-delay:calc(var(--i) * 30ms)}
@@ -202,16 +202,19 @@ input.radio:checked{background:radial-gradient(circle,var(--primary) 0 5px,trans
 @keyframes morph{0%,100%{clip-path:var(--shape-cookie)}17%{clip-path:var(--shape-clover)}33%{clip-path:var(--shape-flower)}50%{clip-path:var(--shape-pentagon)}67%{clip-path:var(--shape-sunny)}83%{clip-path:var(--shape-scallop)}}
 .loader.sm{width:32px;height:32px}.loader.in-pill{padding:8px;background:var(--primary-cont)}
 /* Floating toolbar (vibrant) and pills */
-.toolbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 16px);padding:8px;background:var(--primary-cont);color:var(--on-primary-cont);border-radius:var(--shape-full);box-shadow:var(--e3)}
+.toolbar{position:fixed;left:50%;bottom:calc(16px + var(--nb,0px) + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 16px);padding:8px;background:var(--primary-cont);color:var(--on-primary-cont);border-radius:var(--shape-full);box-shadow:var(--e3)}
 .toolbar .icon-btn{color:inherit}.toolbar .icon-btn[aria-pressed=true]{background:var(--sc);color:var(--on-surface)}.toolbar.surface .icon-btn[aria-pressed=true]{background:var(--secondary-cont);color:var(--on-secondary-cont)}.toolbar .val{min-width:36px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.vdiv{width:1px;height:24px;background:currentColor;opacity:.2;margin:0 4px}
 .toolbar.surface{background:var(--sc-high);color:var(--on-surface)}
 /* Navigation: .navbar (bottom, phones) / .rail (side, tablets+); items .navi > .ind(icon) + label; [aria-current] = selected */
-.navbar,.rail{z-index:5;background:var(--sc);display:flex}.navbar{position:fixed;inset:auto 0 0;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}   /* 64px tall */
+.navbar,.rail{z-index:5;background:var(--sc);display:flex}.navbar{position:fixed;inset:auto 0 0;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}   /* 64px tall */
+/* --nb = the bar's height while it shows: .dock, .fabmenu, .toolbar, .snack and .page add it. The bar steps aside while the phone keyboard is up (it would sit on top of it) */
+body:has(.navbar:not([hidden])){--nb:64px}@media (min-width:600px){body:has(.navbar.compact-only){--nb:0px}}
+@media (max-height:560px){body:has(:is(input:not([type=checkbox],[type=radio],[type=range]),textarea):focus){--nb:0px}body:has(:is(input:not([type=checkbox],[type=radio],[type=range]),textarea):focus) .navbar{display:none}}
 .rail{position:fixed;inset:0 auto 0 0;width:96px;background:var(--surface);flex-direction:column;gap:12px;padding:44px 0 16px;align-items:stretch}
 .navi{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;color:var(--on-surface-var);font:500 12px/16px var(--font);letter-spacing:.5px;text-decoration:none;background:none;overflow:visible}.rail .navi{flex:none}
 .navi::after{display:none}.navi .ind{position:relative;width:56px;height:32px;border-radius:16px;display:grid;place-items:center}  /* no overflow:hidden: it clipped badges */
 .navi .ind::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--secondary-cont);transform:scaleX(.3);opacity:0;transition:transform var(--spatial-fast),opacity var(--effects)}
-.navi .ind::after{content:"";position:absolute;inset:0;border-radius:16px;background:currentColor;opacity:0;transition:opacity var(--effects)}.navi:hover .ind::after{opacity:.08}
+.navi .ind::after{content:"";position:absolute;inset:0;border-radius:16px;background:currentColor;opacity:0;transition:opacity var(--effects)}@media (hover:hover){.navi:hover .ind::after{opacity:.08}}.navi:active .ind::after{opacity:.1}
 .navi .ind svg{position:relative}.navi[aria-current]{color:var(--secondary)}.navi[aria-current] .ind{color:var(--on-secondary-cont)}.navi[aria-current] .ind::before{transform:none;opacity:1}
 @media (min-width:600px){.compact-only{display:none!important}}@media (max-width:599.98px){.wide-only{display:none!important}}
 /* Tabs (primary) */
@@ -237,7 +240,7 @@ dialog.full{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0
 dialog.closing[open]{animation:popout .15s var(--ease-exit) forwards}dialog:is(.sheet,.full).closing[open]{animation:sheetdown .25s var(--ease-exit) forwards}dialog.closing::backdrop{animation:fadeout .2s forwards}
 @keyframes popout{to{opacity:0;transform:scale(.92)}}@keyframes sheetdown{to{transform:translateY(100%)}}@keyframes fadeout{to{opacity:0}}
 /* Snackbar, tooltip, badge */
-.snack{position:fixed;inset:auto auto calc(88px + env(safe-area-inset-bottom)) 50%;margin:0;border:0;translate:-50%;z-index:9;display:flex;align-items:center;gap:8px;min-width:240px;max-width:calc(100vw - 32px);padding:14px 16px;border-radius:var(--shape-xs);background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;box-shadow:var(--e3);animation:pop var(--spatial-fast)} /* centred with translate, so pop's transform doesn't drag it in from the side */
+.snack{position:fixed;inset:auto auto calc(88px + var(--nb,0px) + env(safe-area-inset-bottom)) 50%;margin:0;border:0;translate:-50%;z-index:9;display:flex;align-items:center;gap:8px;min-width:240px;max-width:calc(100vw - 32px);padding:14px 16px;border-radius:var(--shape-xs);background:var(--inverse-surface);color:var(--inverse-on-surface);font-size:14px;box-shadow:var(--e3);animation:pop var(--spatial-fast)} /* centred with translate, so pop's transform doesn't drag it in from the side */
 .snack>span{flex:1}.snack .btn{color:var(--inverse-primary);height:40px;margin:-8px -8px -8px 0}
 .tip{position:relative;display:inline-flex}.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.9);padding:4px 8px;border-radius:var(--shape-xs);background:var(--inverse-surface);color:var(--inverse-on-surface);font:400 12px/16px var(--font);letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--effects),transform var(--spatial-fast);z-index:8}
 .tip:hover::after,.tip:focus-within::after{opacity:1;transform:translateX(-50%)}

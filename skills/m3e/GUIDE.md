@@ -13,7 +13,7 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 - Split: `<div class="split"><button class="btn filled">Save</button><button class="btn filled" aria-expanded="false" aria-label="More"><svg>chevron</svg></button></div>`.
 
 **FAB**
-- `<button class="fab dock" aria-label="Add"><svg/></button>`; extended = add `<span>Text</span>`; `.sm` `.m` `.lg` `.filled` `.tertiary`. `.dock` = fixed bottom-right (add `style="bottom:80px"` above a navbar).
+- `<button class="fab dock" aria-label="Add"><svg/></button>`; extended = add `<span>Text</span>`; `.sm` `.m` `.lg` `.filled` `.tertiary`. `.dock` = fixed bottom-right and clears a `.navbar` by itself.
 - FAB menu: `<div class="fabmenu"><div class="items"><button class="btn tonal m" style="--i:0">..</button>...</div><button class="fab filled" aria-expanded="false">..</button></div>`. JS: toggle `aria-expanded` on the fab; the items fan out by CSS.
 
 **Chips and labels**: `<button class="chip" aria-pressed="false">` (filter), `<span class="chip tag">`, `<span class="label-pill">Chorus</span>` (asymmetric corners).
@@ -30,7 +30,9 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 
 **Navigation**
 - `<nav class="navbar compact-only"><a class="navi" aria-current="page"><span class="ind"><svg/></span>Home</a>..</nav>` for phones; same markup as `<nav class="rail wide-only">` for >=600px. Selected = `aria-current`.
-- Tabs: `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">..`. App bar: `<header class="appbar"><h1>Title</h1><button class="icon-btn">..</header>`; add class `scrolled` on scroll for the tone shift.
+  - 3 to 5 main pages, each with its own URL hash (Back works) and its own big title. Theme, account, bug report and the like are rows on a Settings page, not buttons on the first screen. Hide it (`hidden`) on pages with a Back arrow, where a `.toolbar` may need the space.
+  - Fixed things of your own at the bottom: add `var(--nb,0px)` to their `bottom`. Tapping the current tab scrolls to the top; another tab opens at its top. Don't give an element the same id as a page's hash: the browser scrolls to it.
+- Tabs: `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">..`. App bar: `<header class="appbar"><h1>Title</h1><button class="icon-btn">..</header>`; add class `scrolled` on scroll for the tone shift. Big page title that moves into the bar: show the bar's title when `big.getBoundingClientRect().bottom <= appbar.offsetHeight`, not after a fixed distance (a short page may never scroll that far).
 
 **Lists, cards, avatars**
 - `<div class="list"><a class="li" style="--i:0"><span class="avatar shape-cookie">A</span><span class="txt"><b>Title</b><small>Sub</small></span></a>..</div>`. `--i` = stagger index (35ms each). `.quiet` on a parent disables the rise. Tappable rows round up on press; the open one gets `aria-current` (or `aria-selected`).
@@ -82,7 +84,7 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 - Window classes (M3): compact < 600, medium 600-839, expanded 840-1199, large 1200-1599, xl >= 1600. m3e.css uses breakpoints 600 (rail replaces bar) and 840 (two panes).
 - Margins 16px on phones (24 from medium). Content `max-width: 1000px` centred (`.page`); reading text ~ 65ch; wide tools can use `max-width:none`.
 - Canonical list-detail: `<div class="listdetail"><section class="list">..</section><section>detail</section></div>`: one pane < 840 (navigate between them), 360px list + detail from 840. Put `.page.with-rail` next to a `.rail`.
-- Phone: `.appbar` top, `.navbar` bottom, one FAB (`.dock`) above it. Reserve `padding-bottom` ~120px for floating bars (`.page` does).
+- Phone: `.appbar` top, `.navbar` bottom, one FAB (`.dock`) above it. `.page` reserves room for all of them.
 - Safe areas: use `env(safe-area-inset-*)` on fixed bars; the viewport meta needs `viewport-fit=cover`. Use `100dvh`, not `100vh`. Dialogs with inputs: `.top`, and `interactive-widget=resizes-content` in the viewport meta, so the phone keyboard doesn't cover them.
 
 ## 5. Accessibility checklist
