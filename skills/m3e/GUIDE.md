@@ -85,6 +85,13 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 - Margins 16px on phones (24 from medium). Content `max-width: 1000px` centred (`.page`); reading text ~ 65ch; wide tools can use `max-width:none`.
 - Canonical list-detail: `<div class="listdetail"><section class="list">..</section><section>detail</section></div>`: one pane < 840 (navigate between them), 360px list + detail from 840. Put `.page.with-rail` next to a `.rail`.
 - Phone: `.appbar` top, `.navbar` bottom, one FAB (`.dock`) above it. `.page` reserves room for all of them.
+- Wide screens, use the space (from a chord-sheet app's tablet and laptop layouts):
+  - Short rows: `<div class="list two">` puts them two across from 700px. Not for a list you drag to reorder. Groups of uneven length (one heading per artist): CSS `columns:2` with `break-inside:avoid` on each group, and `padding-top`, not `margin-top`, on the group (a margin vanishes at the top of the second column only).
+  - Keep the rail on detail pages too (mark the tab they belong to with `aria-current="true"`), and hide it in full-screen views.
+  - A side pane that takes room from the main content needs a button to hide it (`aria-pressed`), remembered per device. Only show it where the main part keeps ~600px. Items in it use `location.replace`, so Back leaves the pair instead of stepping through every item.
+  - Long text in columns: columns taller than the screen make people scroll back up. Split it into blocks no taller than the screen, each with its own columns, with a divider between. Column width in `em` of the text, so bigger text gets fewer columns.
+  - Something of your own that is fixed and centred: `left:var(--mid,50%)`, the middle of the space beside the rail.
+  - Portrait and landscape: go by width, not device. After re-laying out on `resize`, scroll the line being read back into view, and ignore resizes where `documentElement.clientWidth/clientHeight` didn't change (a phone's address bar sliding away).
 - Safe areas: use `env(safe-area-inset-*)` on fixed bars; the viewport meta needs `viewport-fit=cover`. Use `100dvh`, not `100vh`. Dialogs with inputs: `.top`, and `interactive-widget=resizes-content` in the viewport meta, so the phone keyboard doesn't cover them.
 
 ## 5. Accessibility checklist
