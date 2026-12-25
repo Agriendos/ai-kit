@@ -29,8 +29,8 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 - `<div class="loader"></div>` = M3E loading indicator (morphs between 6 shapes while turning; `.sm`). `<div class="ring"></div>` = plain spinner. Use `.loader` for waits over ~1s.
 
 **Navigation**
-- `<nav class="navbar compact-only"><a class="navi" aria-current="page"><span class="ind"><svg/></span>Home</a>..</nav>` for phones; same markup as `<nav class="rail wide-only">` for >=600px. Selected = `aria-current`.
-  - 3 to 5 main pages, each with its own URL hash (Back works) and its own big title. Theme, account, bug report and the like are rows on a Settings page, not buttons on the first screen. Hide it (`hidden`) on pages with a Back arrow, where a `.toolbar` may need the space.
+- `<nav class="navbar compact-only"><a class="navi" aria-current="page"><span class="ind"><svg/></span>Home</a>..</nav>` for phones; same markup as `<nav class="rail wide-only">` for >=600px. Selected = `aria-current`. The bar is 80px tall (`--nb`).
+  - 3 to 5 main pages, each with its own URL hash (Back works) and its own big title. Theme, account, bug report and the like are rows on a Settings page, not buttons on the first screen. Hide it (`hidden`) only where a `.toolbar` or full-screen content needs the space; other pages with a Back arrow keep it, with their parent tab marked.
   - Fixed things of your own at the bottom: add `var(--nb,0px)` to their `bottom`. Tapping the current tab scrolls to the top; another tab opens at its top. Don't give an element the same id as a page's hash: the browser scrolls to it.
 - Tabs: `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">..`. App bar: `<header class="appbar"><h1>Title</h1><button class="icon-btn">..</header>`; add class `scrolled` on scroll for the tone shift. Big page title that moves into the bar: show the bar's title when `big.getBoundingClientRect().bottom <= appbar.offsetHeight`, not after a fixed distance (a short page may never scroll that far).
 
@@ -131,6 +131,7 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 ## 9. On-purpose differences from the spec
 Sizes, corners and colours were checked on 2026-12-22 against AndroidX `compose/material3/.../tokens/*.kt` (the readable source of truth for M3E numbers). These differ by choice, tested in a real app; don't "fix" them:
 - Lists: filled rows (`--sc`) with 8px inner corners (spec: 4px on `surface`), titles weight 500, avatars 44px in `secondary-cont`.
+- Navigation bar: 80px tall, 12px above the pill and 16px under the label (spec: 64px, 6px each; it felt cramped on a real phone).
 - Connected group (`.bgroup`): 48px tall, 16px inner corners, selected in `secondary-cont` (spec: 40px, 8px, primary).
 - Icon buttons: 48px, morphing to 16px (spec: 40px inside a 48px target, 8/12px).
 - Type: heavier and wider than the spec's emphasized styles (`.hero`, `.group`, `.emph`).

@@ -206,12 +206,12 @@ input.radio:checked{background:radial-gradient(circle,var(--primary) 0 5px,trans
 .toolbar .icon-btn{color:inherit}.toolbar .icon-btn[aria-pressed=true]{background:var(--sc);color:var(--on-surface)}.toolbar.surface .icon-btn[aria-pressed=true]{background:var(--secondary-cont);color:var(--on-secondary-cont)}.toolbar .val{min-width:36px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.vdiv{width:1px;height:24px;background:currentColor;opacity:.2;margin:0 4px}
 .toolbar.surface{background:var(--sc-high);color:var(--on-surface)}
 /* Navigation: .navbar (bottom, phones) / .rail (side, tablets+); items .navi > .ind(icon) + label; [aria-current] = selected */
-.navbar,.rail{z-index:5;background:var(--sc);display:flex}.navbar{position:fixed;inset:auto 0 0;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}   /* 64px tall */
+.navbar,.rail{z-index:5;background:var(--sc);display:flex}.navbar{position:fixed;inset:auto 0 0;justify-content:space-around;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}   /* 80px tall with its items */
 /* --nb = the bar's height while it shows: .dock, .fabmenu, .toolbar, .snack and .page add it. The bar steps aside while the phone keyboard is up (it would sit on top of it) */
-body:has(.navbar:not([hidden])){--nb:64px}@media (min-width:600px){body:has(.navbar.compact-only){--nb:0px}}
+body:has(.navbar:not([hidden])){--nb:80px}@media (min-width:600px){body:has(.navbar.compact-only){--nb:0px}}
 @media (max-height:560px){body:has(:is(input:not([type=checkbox],[type=radio],[type=range]),textarea):focus){--nb:0px}body:has(:is(input:not([type=checkbox],[type=radio],[type=range]),textarea):focus) .navbar{display:none}}
 .rail{position:fixed;inset:0 auto 0 0;width:96px;background:var(--surface);flex-direction:column;gap:12px;padding:44px 0 16px;align-items:stretch}
-.navi{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;color:var(--on-surface-var);font:500 12px/16px var(--font);letter-spacing:.5px;text-decoration:none;background:none;overflow:visible}.rail .navi{flex:none}
+.navi{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;color:var(--on-surface-var);font:500 12px/16px var(--font);letter-spacing:.5px;text-decoration:none;background:none;overflow:visible}.navbar .navi{height:68px;padding:6px 0 10px}.rail .navi{flex:none}
 .navi::after{display:none}.navi .ind{position:relative;width:56px;height:32px;border-radius:16px;display:grid;place-items:center}  /* no overflow:hidden: it clipped badges */
 .navi .ind::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--secondary-cont);transform:scaleX(.3);opacity:0;transition:transform var(--spatial-fast),opacity var(--effects)}
 .navi .ind::after{content:"";position:absolute;inset:0;border-radius:16px;background:currentColor;opacity:0;transition:opacity var(--effects)}@media (hover:hover){.navi:hover .ind::after{opacity:.08}}.navi:active .ind::after{opacity:.1}
