@@ -74,7 +74,7 @@ h1,h2,h3,h4,p{margin:0}
 :is(.sl,.btn,.icon-btn,.chip,.fab,.li,.menu button,.menu a,.tabs button,.bgroup button):active::after{opacity:.1}
 :disabled,[aria-disabled=true]{opacity:.38;pointer-events:none}
 /* 48px touch target around the smaller controls (the state layer rounds itself, so they need no clipping) */
-.btn,.chip,.fab.sm{overflow:visible}.btn::before,button.chip::before,.fab.sm::before{content:"";position:absolute;inset:-8px 0}.btn::before{inset:min(0px,calc((var(--h) - 48px)/2)) 0}.fab.sm::before{inset:-4px}
+.btn,.icon-btn,.chip,.fab.sm{overflow:visible}.btn::before,.icon-btn::before,button.chip::before,.fab.sm::before{content:"";position:absolute;inset:-8px 0}.btn::before{inset:min(0px,calc((var(--h) - 48px)/2)) 0}.icon-btn::before,.fab.sm::before{inset:-4px}
 /* Buttons. Pill radius is calc(h/2), never 999px: 999px->12px morphs spend the whole transition invisible, then snap. Press morphs to --pr, selected (and .sq) rests at --sr. */
 .btn{--h:40px;--px:16px;--pr:var(--shape-s);--sr:var(--shape-m);--ic:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);min-width:48px;padding:0 var(--px);border-radius:calc(var(--h)/2);color:var(--primary);font:500 14px/20px var(--font);letter-spacing:.1px;text-decoration:none;white-space:nowrap;
   transition:border-radius var(--spatial-fast),padding var(--spatial-fast),background var(--effects),box-shadow var(--effects)}
@@ -86,8 +86,8 @@ h1,h2,h3,h4,p{margin:0}
 .btn.filled{background:var(--primary);color:var(--on-primary)}.btn.tonal{background:var(--secondary-cont);color:var(--on-secondary-cont)}
 .btn.outlined{box-shadow:inset 0 0 0 var(--ow,1px) var(--outline-var);color:var(--on-surface-var)}.btn.elevated{background:var(--sc-low);box-shadow:var(--e1)}
 .btn.danger{color:var(--error)}.btn.filled.danger{background:var(--error);color:var(--on-error)}
-.icon-btn{--h:48px;display:inline-flex;align-items:center;justify-content:center;width:var(--h);height:var(--h);border-radius:calc(var(--h)/2);color:var(--on-surface-var);flex:none;transition:border-radius var(--spatial-fast),background var(--effects)}
-.icon-btn:active,.icon-btn[aria-pressed=true]{border-radius:var(--shape-l)}
+.icon-btn{--h:40px;display:inline-flex;align-items:center;justify-content:center;width:var(--h);height:var(--h);border-radius:calc(var(--h)/2);color:var(--on-surface-var);flex:none;transition:border-radius var(--spatial-fast),background var(--effects)}
+.icon-btn[aria-pressed=true]{border-radius:var(--shape-m)}.icon-btn:active{border-radius:var(--shape-s)}
 .icon-btn.filled{background:var(--primary);color:var(--on-primary)}.icon-btn.tonal{background:var(--secondary-cont);color:var(--on-secondary-cont)}.icon-btn.outlined{box-shadow:inset 0 0 0 1px var(--outline-var)}
 /* Toggles (aria-pressed): each style has its own selected colours; a plain icon button only colours its icon */
 .icon-btn[aria-pressed=true]:not(.filled,.tonal,.outlined){color:var(--primary)}
@@ -96,9 +96,9 @@ h1,h2,h3,h4,p{margin:0}
 /* Button group: standard (pressed button grows, neighbours give way) and connected (.bgroup, segmented) */
 .btns{display:flex;gap:12px;flex-wrap:wrap}.btns>.btn:active{padding:0 calc(var(--px) + 8px)}
 .bgroup{display:flex;gap:2px}
-.bgroup button{flex:1;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--sc-highest);color:var(--on-surface);font-weight:600;border-radius:var(--shape-l);transition:border-radius var(--spatial-fast),background var(--effects)}
-.bgroup button:first-child{border-radius:24px var(--shape-l) var(--shape-l) 24px}.bgroup button:last-child{border-radius:var(--shape-l) 24px 24px var(--shape-l)}
-.bgroup button:is([aria-checked=true],[aria-pressed=true],[aria-selected=true]){border-radius:24px;background:var(--secondary-cont);color:var(--on-secondary-cont)}
+.bgroup button{flex:1;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--sc-highest);color:var(--on-surface);font-weight:600;border-radius:var(--shape-m);transition:border-radius var(--spatial-fast),background var(--effects)}
+.bgroup button:first-child{border-radius:20px var(--shape-m) var(--shape-m) 20px}.bgroup button:last-child{border-radius:var(--shape-m) 20px 20px var(--shape-m)}
+.bgroup button:is([aria-checked=true],[aria-pressed=true],[aria-selected=true]){border-radius:20px;background:var(--secondary-cont);color:var(--on-secondary-cont)}
 .bgroup button svg{width:18px;height:18px;display:none}.bgroup :is([aria-checked=true],[aria-pressed=true],[aria-selected=true]) svg{display:block}
 /* Split button: action + menu chevron, 2px apart, inner corners small, outer round */
 .split{display:inline-flex;gap:2px}.split .btn:first-child{border-radius:20px 4px 4px 20px;padding:0 12px 0 16px}.split .btn:last-child{--ic:22px;border-radius:4px 20px 20px 4px;padding:0 13px}
@@ -116,7 +116,7 @@ h1,h2,h3,h4,p{margin:0}
 .chip[aria-pressed=true],.chip.on{background:var(--secondary-cont);color:var(--on-secondary-cont);box-shadow:none;border-radius:var(--shape-l)}
 .chip.tag{background:var(--secondary-cont);color:var(--on-secondary-cont);box-shadow:none;border-radius:var(--shape-full)}
 /* Top app bar */
-.appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:64px;padding:8px max(4px,env(safe-area-inset-right)) 8px max(4px,env(safe-area-inset-left));background:var(--surface);transition:background var(--effects)}
+.appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:64px;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));background:var(--surface);transition:background var(--effects)}
 .appbar.scrolled{background:var(--sc)}.appbar h1{flex:1;margin:0 8px 0 12px;font:400 22px/28px var(--font);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Search + group heading */
 .search{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;margin:4px 0 8px;background:var(--sc-high);border-radius:var(--shape-full);color:var(--on-surface-var)}
@@ -245,7 +245,7 @@ dialog.closing[open]{animation:popout .15s var(--ease-exit) forwards}dialog:is(.
 .tip{position:relative;display:inline-flex}.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%) scale(.9);padding:4px 8px;border-radius:var(--shape-xs);background:var(--inverse-surface);color:var(--inverse-on-surface);font:400 12px/16px var(--font);letter-spacing:.4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--effects),transform var(--spatial-fast);z-index:8}
 .tip:hover::after,.tip:focus-within::after{opacity:1;transform:translateX(-50%)}
 .badge{display:inline-block;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--error);color:var(--on-error);font:500 11px/16px var(--font);text-align:center}.badge.dot{min-width:6px;width:6px;height:6px;padding:0;border-radius:3px}
-.has-badge{position:relative}.has-badge>.badge{position:absolute;top:6px;right:6px}.navi .has-badge>.badge{top:2px;right:calc(50% - 14px)}  /* top-right of the 24px icon */
+.has-badge{position:relative}.has-badge>.badge{position:absolute;top:2px;right:2px}.navi .has-badge>.badge{top:2px;right:calc(50% - 14px)}  /* top-right of the 24px icon */
 /* Empty/error state: big expressive blob (any --shape) */
 .state{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 16px;gap:12px}.state p{max-width:34ch;color:var(--on-surface-var)}
 .state .blob{width:112px;height:112px;display:flex;align-items:center;justify-content:center;background:var(--primary-cont);color:var(--on-primary-cont);clip-path:var(--shape-cookie);margin-bottom:8px}.state .blob svg{width:48px;height:48px}

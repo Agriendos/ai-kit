@@ -97,7 +97,7 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 ## 5. Accessibility checklist
 - Text contrast >= 4.5:1 (large text 3:1); `scripts/check.mjs` for a seed. UI parts that carry meaning (field outlines, switch edge) >= 3:1; button and chip outlines are decoration (`--outline-var`, as in the spec).
 - Every icon-only control has `aria-label`; toggles use `aria-pressed`, segmented/radio use `role=radio` + `aria-checked`, tabs `role=tab` + `aria-selected`, current nav `aria-current`, menus `aria-haspopup` / `aria-expanded`.
-- Targets >= 48px (checkbox/radio have 48px hit areas; small buttons, chips and the small FAB have an invisible 48px hit area: don't set `overflow:hidden` on them, and keep 16px between stacked rows of chips).
+- Targets >= 48px (checkbox/radio have 48px hit areas; buttons, icon buttons (40px, as in the spec), chips and the small FAB have an invisible 48px hit area: don't set `overflow:hidden` on them, and keep 16px between stacked rows of chips).
 - Visible `:focus-visible` ring (global rule: 3px primary). Keyboard: native `<button>`, `<a>`, `<dialog>` (Esc closes) and `popover` already work; don't use clickable `<div>`.
 - Never colour alone for state (selected also changes shape/check; errors also have text).
 - `prefers-reduced-motion` honoured; no flashing; loader is decorative: add `role="status" aria-label="Loading"` when it stands alone.
@@ -132,7 +132,6 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 Sizes, corners and colours were checked on 2026-12-22 against AndroidX `compose/material3/.../tokens/*.kt` (the readable source of truth for M3E numbers). These differ by choice, tested in a real app; don't "fix" them:
 - Lists: filled rows (`--sc`) with 8px inner corners (spec: 4px on `surface`), titles weight 500, avatars 44px in `secondary-cont`.
 - Navigation bar: 80px tall, 12px above the pill and 16px under the label (spec: 64px, 6px each; it felt cramped on a real phone).
-- Connected group (`.bgroup`): 48px tall, 16px inner corners, selected in `secondary-cont` (spec: 40px, 8px, primary).
-- Icon buttons: 48px, morphing to 16px (spec: 40px inside a 48px target, 8/12px).
+- Connected group (`.bgroup`): 40px tall as in the spec, 12px inner corners, selected in `secondary-cont` (spec: 8px, primary).
 - Type: heavier and wider than the spec's emphasized styles (`.hero`, `.group`, `.emph`).
 - Dialog titles are centred with or without an icon; the shape set and loader use our own 48-point polygons.
