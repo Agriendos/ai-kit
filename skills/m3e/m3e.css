@@ -99,7 +99,9 @@ h1,h2,h3,h4,p{margin:0}
 .bgroup button{flex:1;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--sc-highest);color:var(--on-surface);font-weight:600;border-radius:var(--shape-m);transition:border-radius var(--spatial-fast),background var(--effects)}
 .bgroup button:first-child{border-radius:20px var(--shape-m) var(--shape-m) 20px}.bgroup button:last-child{border-radius:var(--shape-m) 20px 20px var(--shape-m)}
 .bgroup button:is([aria-checked=true],[aria-pressed=true],[aria-selected=true]){border-radius:20px;background:var(--secondary-cont);color:var(--on-secondary-cont)}
-.bgroup button svg{width:18px;height:18px;display:none}.bgroup :is([aria-checked=true],[aria-pressed=true],[aria-selected=true]) svg{display:block}
+.bgroup.stacked button{height:64px;flex-direction:column;gap:4px;font-size:12px;min-width:0;border-radius:var(--shape-s)}.bgroup.stacked button:first-child{border-radius:var(--shape-xl) var(--shape-s) var(--shape-s) var(--shape-xl)}.bgroup.stacked button:last-child{border-radius:var(--shape-s) var(--shape-xl) var(--shape-xl) var(--shape-s)}
+.bgroup.stacked button:is([aria-checked=true],[aria-pressed=true],[aria-selected=true]){border-radius:32px}
+.bgroup button svg{width:18px;height:18px;display:none}.bgroup :is([aria-checked=true],[aria-pressed=true],[aria-selected=true]) svg{display:block}.bgroup.stacked button svg{display:block;width:24px;height:24px}
 /* Split button: action + menu chevron, 2px apart, inner corners small, outer round */
 .split{display:inline-flex;gap:2px}.split .btn:first-child{border-radius:20px 4px 4px 20px;padding:0 12px 0 16px}.split .btn:last-child{--ic:22px;border-radius:4px 20px 20px 4px;padding:0 13px}
 .split .btn:first-child:active{border-radius:20px 12px 12px 20px}.split .btn:last-child:active{border-radius:12px 20px 20px 12px}.split .btn[aria-expanded=true]:last-child{border-radius:20px}
@@ -134,6 +136,15 @@ h1,h2,h3,h4,p{margin:0}
 .swipe{position:relative;overflow:hidden;border-radius:var(--shape-s)}.swipe .li{animation:none;border-radius:inherit;touch-action:pan-y;user-select:none}.swipe .li.snap{transition:transform .3s var(--ease)}
 .act{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px;opacity:0}.act.fav{background:var(--primary-cont);color:var(--on-primary-cont)}.act.del{background:var(--error-cont);color:var(--on-error-cont);justify-content:flex-end}
 .act svg{transition:transform var(--spatial-fast)}.act.armed svg{transform:scale(1.35)}
+/* Action cards: one block, 28px outside and 8px inside, icon in a shape. .main = the one primary action, full width; then rows of three.
+   Colours: default secondary, .t2 tertiary, .t3 primary container; aria-pressed=true fills it */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:var(--shape-xl);overflow:hidden}
+.tile{--bg:var(--secondary-cont);--fg:var(--on-secondary-cont);min-width:0;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:var(--shape-s);background:var(--bg);color:var(--fg);font-size:14px;font-weight:600;animation:rise var(--spatial) both;animation-delay:calc(var(--i,0)*35ms);transition:border-radius var(--spatial-fast),background var(--effects),color var(--effects)}
+.tile.t2{--bg:var(--tertiary-cont);--fg:var(--on-tertiary-cont)}.tile.t3{--bg:var(--primary-cont);--fg:var(--on-primary-cont)}
+.tile:is(.main,[aria-pressed=true]){--bg:var(--primary);--fg:var(--on-primary)}.tile:is(:active,[aria-pressed=true]){border-radius:var(--shape-xl)}
+.tile .avatar{width:52px;height:52px;background:var(--fg);color:var(--bg)}.tile .avatar svg{width:26px;height:26px}.tile:active .avatar{transform:scale(1.12);clip-path:var(--shape-to,var(--shape-flower))}
+.tile.main{grid-column:1/-1;height:88px;flex-direction:row;justify-content:flex-start;gap:16px;padding:0 20px;text-align:left}
+.tile.main b{display:block;font-size:22px;line-height:28px;font-weight:750;font-stretch:115%}.tile.main small{display:block;font-size:14px;line-height:18px;font-weight:400}
 /* Reorder (m3e.reorder): .grip handle in each row; the lifted row rounds its corners and rises, the others spring aside */
 .grip{flex:none;width:48px;height:48px;margin:-8px -12px -8px 0;display:grid;place-items:center;border:0;padding:0;background:none;color:var(--on-surface-var);border-radius:24px;touch-action:none;cursor:grab}.grip svg{width:24px;height:24px}
 .grip:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
@@ -235,6 +246,7 @@ dialog .hero-icon{display:flex;justify-content:center;color:var(--secondary);mar
 .actions{display:flex;justify-content:flex-end;gap:8px}
 dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(640px,100vw);max-width:100vw;padding:12px 24px calc(24px + env(safe-area-inset-bottom));border-radius:var(--shape-xl) var(--shape-xl) 0 0;background:var(--sc-low);box-shadow:0 24px var(--sc-low),var(--e3)} /* first shadow: fills the gap below while the spring overshoots */
 dialog.sheet[open]{animation:sheetup var(--spatial)}@keyframes sheetup{from{transform:translateY(100%)}}
+dialog.sheet :is(.handle,h3,h4){cursor:grab;user-select:none}
 .handle{width:32px;height:4px;border-radius:2px;background:var(--on-surface-var);opacity:.4;margin:0 auto 20px}
 dialog.full{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border-radius:0;background:var(--surface)}dialog.full[open]{display:flex;flex-direction:column;animation:sheetup .35s var(--ease)}
 dialog.closing[open]{animation:popout .15s var(--ease-exit) forwards}dialog:is(.sheet,.full).closing[open]{animation:sheetdown .25s var(--ease-exit) forwards}dialog.closing::backdrop{animation:fadeout .2s forwards}

@@ -132,7 +132,7 @@ paint();
   <div class="state"><div class="blob"><svg><use href="#i-music"/></svg></div><h3 class="headline-s emph">Nothing here yet</h3><p>Empty state with an expressive blob.</p><div class="row"><button class="btn filled">Add one</button></div></div>
 
   <div class="group">Overlays</div>
-  <div class="row"><button class="btn tonal" id="b-dlg">Dialog</button><button class="btn tonal" id="b-sheet">Bottom sheet</button><button class="btn tonal" id="b-snack">Snackbar</button></div>
+  <div class="row"><button class="btn tonal" id="b-dlg">Dialog</button><button class="btn tonal" id="b-sheet">Bottom sheet</button><button class="btn tonal" id="b-tools">Action cards</button><button class="btn tonal" id="b-snack">Snackbar</button></div>
   <div class="group">Palette roles</div>
   <div class="row" id="roles" style="gap:4px;flex-wrap:wrap"></div>
 </main>
@@ -158,6 +158,11 @@ paint();
 
 <dialog id="dlg"><div class="hero-icon"><svg style="width:24px;height:24px"><use href="#i-del"/></svg></div><h3>Delete item?</h3><p>This cannot be undone. Dialogs are rounded 28px.</p>
   <form method="dialog" class="actions"><button class="btn">Cancel</button><button class="btn filled">Delete</button></form></dialog>
+<dialog id="tools" class="sheet"><div class="handle"></div><h4 class="title-m emph" style="margin-bottom:14px">Tools</h4>
+  <div class="tiles"><button class="tile main sl"><span class="avatar shape-cookie"><svg><use href="#i-add"/></svg></span><span><b>Main action</b><small>What it does</small></span></button>
+    <button class="tile sl" style="--i:1" aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') !== 'true')"><span class="avatar shape-pentagon"><svg><use href="#i-add"/></svg></span>Toggle</button><button class="tile t2 sl" style="--i:2"><span class="avatar shape-flower"><svg><use href="#i-add"/></svg></span>Second</button><button class="tile t3 sl" style="--i:3"><span class="avatar shape-sunny"><svg><use href="#i-add"/></svg></span>Third</button></div>
+  <h4 class="title-m emph" style="margin:24px 0 14px">View</h4>
+  <div class="bgroup stacked"><button aria-pressed="true"><svg><use href="#i-add"/></svg>One</button><button aria-pressed="false"><svg><use href="#i-add"/></svg>Two</button><button aria-pressed="false"><svg><use href="#i-add"/></svg>Three</button></div></dialog>
 <dialog id="sheet" class="sheet"><div class="handle"></div><h4 class="title-m" style="margin-bottom:14px">Colour theme</h4>
   <div class="swatches" id="swatches"></div><input type="range" class="hue" id="hue" min="0" max="359" value="217" aria-label="Your colour's hue" hidden><details id="adv" hidden style="margin-top:12px"><summary class="label-l">Advanced</summary><label class="tf outlined" id="hexf" style="margin-top:8px"><input id="hex" placeholder=" " maxlength="7" autocomplete="off" spellcheck="false"><span>Hex code</span><small>Exact colour, e.g. #8E4EC6</small></label></details><div class="bgroup" id="mode" role="radiogroup" aria-label="Mode" style="margin-top:20px">
   <button role="radio" data-m="system">System</button><button role="radio" data-m="light">Light</button><button role="radio" data-m="dark">Dark</button></div></dialog>
@@ -193,8 +198,7 @@ $("hex").oninput = e => { const v = e.target.value.trim().replace(/^#?/, "#").to
 $("mode").onclick = e => { const b = e.target.closest("button"); if (b) { mode = b.dataset.m; store.set("mode", mode); apply(); } };
 mq.addEventListener("change", apply); drawSwatches();
 $("themebtn").onclick = () => $("sheet").showModal();
-$("sheet").onclick = e => { if (e.target === $("sheet")) $("sheet").close(); };   // tap the scrim
-$("b-dlg").onclick = () => $("dlg").showModal(); $("b-sheet").onclick = () => $("sheet").showModal();
+$("b-dlg").onclick = () => $("dlg").showModal(); $("b-sheet").onclick = () => $("sheet").showModal(); $("b-tools").onclick = () => $("tools").showModal();
 $("b-snack").onclick = () => m3e.snack("Saved", () => m3e.snack("Undone"));
 document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
 document.querySelectorAll("[data-toggle-exp]").forEach(b => b.onclick = () => b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true"));

@@ -9,7 +9,7 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 - Sizes: `.xs` 32, default 40, `.m` 56, `.l` 96, `.xl` 136. Press morphs the pill to a small corner; selected rests at a slightly larger one. `.sq` = square that becomes a pill when selected. `.danger` for destructive.
 - Toggle: `aria-pressed="true|false"` on any `.btn` or `.icon-btn`; one line of JS flips it. Each style has its own selected colours (filled: primary, tonal: secondary, outlined: inverse-surface, plain icon button: primary icon). Leave `aria-pressed` off buttons that aren't toggles: an unselected filled toggle is grey.
 - Icon button: `<button class="icon-btn [filled|tonal|outlined]" aria-label="..."><svg>..</svg></button>`; `aria-pressed` toggles it.
-- Button group: `<div class="btns">` of `.btn` (pressed one widens). Segmented/connected: `<div class="bgroup" role="radiogroup"><button role="radio" aria-checked="true">..` (selected = pill + check icon); as tabs use `role="tablist"` + `aria-selected`.
+- Button group: `<div class="btns">` of `.btn` (pressed one widens). Segmented/connected: `<div class="bgroup" role="radiogroup"><button role="radio" aria-checked="true">..` (selected = pill + check icon); as tabs use `role="tablist"` + `aria-selected`. `.bgroup.stacked` = 64px with the icon over a short label, icons always shown; for independent on/off options give each button `aria-pressed` and drop the radio roles.
 - Split: `<div class="split"><button class="btn filled">Save</button><button class="btn filled" aria-expanded="false" aria-label="More"><svg>chevron</svg></button></div>`.
 
 **FAB**
@@ -38,11 +38,12 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 - `<div class="list"><a class="li" style="--i:0"><span class="avatar shape-cookie">A</span><span class="txt"><b>Title</b><small>Sub</small></span></a>..</div>`. `--i` = stagger index (35ms each). `.quiet` on a parent disables the rise. Tappable rows round up on press; the open one gets `aria-current` (or `aria-selected`).
 - Swipe row: `.swipe > .act.fav + .act.del + .li`; `m3e.swipe(row, {right, left})` (m3e.js). A gesture the browser cancels never acts. Delete with `m3e.remove(row)`: collapses + snackbar Undo.
 - Reorder: put `<button class="grip">` (drag icon) last in each `.li`; `m3e.reorder(list, (from, to) => save())`. Drag, or Up/Down arrow keys on the grip. Rows can be any height; dragging near the top or bottom edge auto-scrolls the page (or the scrollable parent). Lifted row rounds + rises, others spring aside.
+- Action cards, for a sheet or page of things to do: `<div class="tiles"><button class="tile main sl"><span class="avatar shape-cookie"><svg/></span><span><b>Play along</b><small>Hint</small></span></button><button class="tile sl">..</button><button class="tile t2 sl">..</button><button class="tile t3 sl">..</button></div>`: one `.main` across the top, then rows of three, each icon in its own shape. `--i` staggers them.
 - Card: `.card [elevated|filled|outlined]` (as `<a>` it gets press morph). Group heading: `<div class="group">`. Divider `<hr>`.
 - Avatar shapes: `.shape-cookie|clover|flower|pentagon|sunny|scallop`; hover morphs to `--shape-to` (default flower). Any element: `.shaped` + `--shape`. Art in a shape: `<div class="avatar" style="width:104px;height:104px"><img src=..></div>`.
 
 **Overlays**
-- Dialog: `<dialog id=d><h3>Title</h3><p>Text</p><form method="dialog" class="actions"><button class="btn">Cancel</button><button class="btn filled">OK</button></form></dialog>`; `d.showModal()`. With m3e.js it animates out however it closes, focus starts on the title and the title names it; to hold it open on Esc (unsaved text), `preventDefault()` its `cancel` event before the first `showModal()`. `.top` = near the top (use it when it has a text field: the keyboard never covers it). `.sheet` = bottom sheet (start with `<div class="handle">`), `.full` = full screen.
+- Dialog: `<dialog id=d><h3>Title</h3><p>Text</p><form method="dialog" class="actions"><button class="btn">Cancel</button><button class="btn filled">OK</button></form></dialog>`; `d.showModal()`. With m3e.js it animates out however it closes, focus starts on the title and the title names it; to hold it open on Esc (unsaved text), `preventDefault()` its `cancel` event before the first `showModal()`. `.top` = near the top (use it when it has a text field: the keyboard never covers it). `.sheet` = bottom sheet (start with `<div class="handle">`; m3e.js closes it when pulled down or on a tap outside, no code of your own), `.full` = full screen.
 - Menu: `<button popovertarget="m">` + `<div class="menu" id="m" popover><button role="menuitem">..</button></div>`. Pick-one: `role="menuitemradio"` + `aria-checked`. Delete goes last, after an `<hr>`.
 - Snackbar: `m3e.snack("Saved", undoFn?)` (m3e.js makes the element; Undo shown when undoFn given). Every delete/move gets one. It shows above an open dialog too.
 - Tooltip: `<span class="tip" data-tip="Text"><button..></span>`. Badge: `<span class="has-badge"><span class="badge">3</span></span>` (`.dot` for a plain dot).
@@ -114,6 +115,8 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 8. Vibrant containers: FAB, toolbar and selected states in `primary-cont` / `secondary-cont`, filled primary for the one main action.
 9. Floating toolbar and FAB menu rather than static button rows.
 10. Big, bold, tinted headline over tonal surfaces: contrast of scale, not of decoration.
+
+A grid of equal grey boxes is plain Material, not Expressive. Rank it: one big `.main` card in `primary`, a few colour cards with shaped icons, options as a joined group, whole modes as rows with a switch. Things you do and ways it looks get different parts.
 
 ## 7. Restyling an existing app (through its custom CSS/JS hook)
 - Recolour through the app's own palette variables (map them to role tokens) rather than restyling each element. Raise specificity with an attribute selector (`html[class]`) instead of `!important`.

@@ -1,6 +1,7 @@
 // m3e.js: optional behaviours for m3e.css (no dependencies). Load with a script tag (src="m3e.js") or paste it inline.
 //   every <dialog>                      animates out (close(), Esc, form method=dialog), starts on its title, is named by it. To keep one
 //                                       open on Esc (unsaved text), preventDefault() its "cancel" event before the first showModal()
+//   <dialog class="sheet">              also closes when pulled down (finger: anywhere it isn't scrolled; mouse: handle and title) or on a tap outside it
 //   m3e.snack(text, undoFn?)            snackbar; with undoFn it shows Undo and stays 6 s. Sits above an open dialog
 //   m3e.swipe(row, {right, left})       .swipe row: drag .li sideways past 35% (or flick) to run right()/left()
 //   m3e.remove(row, text?)              collapse a row away, snackbar with Undo that puts it back
@@ -27,6 +28,32 @@ const m3e = (() => {
     clearTimeout(snT); snT = setTimeout(hide, undo ? 6000 : 4000);
   }
 
+  // Bottom sheets: pull down or tap outside to close. Asks through "cancel", so a sheet held open on Esc is held open here too.
+  function pull(d) {
+    let y0 = null, t0 = 0, dy = 0, on = false;
+    const at = e => e.clientY - d.getBoundingClientRect().top, leave = () => { d.dispatchEvent(new Event("cancel", { cancelable: true })); return !d.open || !!d._out; };
+    d.addEventListener("pointerdown", e => { on = false; dy = 0; const y = at(e); y0 = e.isPrimary && !e.button && y >= 0 && d.scrollTop <= 0 && !e.target.closest("input,textarea,select") && (y < 56 || e.pointerType !== "mouse") ? e.clientY : null; });
+    d.addEventListener("pointermove", e => {
+      if (y0 == null) return;
+      if (!on) {
+        if (Math.abs(e.clientY - y0) < 8) return;
+        if (e.clientY < y0) { y0 = null; return; }   // upwards: that's scrolling
+        on = true; y0 = e.clientY; t0 = e.timeStamp; d.setPointerCapture(e.pointerId); d.style.transition = "none";   // re-anchor: no 8px jump
+      }
+      dy = Math.max(0, e.clientY - y0); d.style.translate = `0 ${dy}px`;   // translate, not transform: the closing animation then carries on from here
+    });
+    const end = e => {
+      if (y0 == null) return; y0 = null; if (!on) return;
+      setTimeout(() => on = false, 50);   // the click that ends a pull isn't a tap
+      if (e.type === "pointerup" && (dy > Math.min(120, d.offsetHeight * .3) || dy > 40 && dy / Math.max(1, e.timeStamp - t0) > .5) && leave()) return;
+      d.style.transition = "translate var(--effects)"; d.style.translate = "";
+    };
+    addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    d.addEventListener("touchmove", e => { if (on) e.preventDefault(); }, { passive: false });
+    d.addEventListener("click", e => { if (on) { e.stopPropagation(); e.preventDefault(); } else if (e.target === d && at(e) < 0) leave(); }, true);   // by position: a tap on the sheet's own padding has the same target as the scrim
+    d.addEventListener("close", () => { d.style.translate = ""; });
+  }
+
   // Dialogs animate out: close() plays .closing first, then really closes (Firefox lacks CSS overlay exit transitions)
   { const P = HTMLDialogElement.prototype, close = P.close, show = P.showModal, ready = new WeakSet();
     P.close = function (...v) {   // v: the optional return value
@@ -42,6 +69,7 @@ const m3e = (() => {
       if (!ready.has(this)) { ready.add(this);
         this.addEventListener("cancel", e => { if (e.target === this && !e.defaultPrevented) { e.preventDefault(); this.close(); } });
         this.addEventListener("submit", e => { if ((e.submitter?.getAttribute("formmethod") || e.target.getAttribute("method"))?.toLowerCase() === "dialog" && !e.defaultPrevented) { e.preventDefault(); this.close(...(e.submitter?.hasAttribute("value") ? [e.submitter.value] : [])); } });
+        if (this.matches(".sheet")) pull(this);
         if (h && !this.matches("[aria-label],[aria-labelledby]")) { h.id ||= "dlg-" + Math.random().toString(36).slice(2); this.setAttribute("aria-labelledby", h.id); }
       }
       show.call(this);
