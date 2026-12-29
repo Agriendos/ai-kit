@@ -5,6 +5,7 @@
 //   m3e.snack(text, undoFn?)            snackbar; with undoFn it shows Undo and stays 6 s. Sits above an open dialog
 //   m3e.swipe(row, {right, left})       .swipe row: drag .li sideways past 35% (or flick) to run right()/left()
 //   m3e.remove(row, text?)              collapse a row away, snackbar with Undo that puts it back
+//   <svg class="anim">                  moving icon: plays once when tapped; plain icons in a .navi bounce
 //   .slider inputs: fill (--v) kept in sync automatically
 //   .bar.wavy progress: drawn automatically; bars added later: m3e.wavy(bar). Set its style --p and the wave follows
 //   m3e.reorder(list, onMove?)          drag rows (any height) by their .grip, with auto-scroll (or Up/Down on it); onMove(from, to)
@@ -203,6 +204,14 @@ const m3e = (() => {
     };
     requestAnimationFrame(frame);
   }
+
+  // moving icons: a tap that selects a tab or toggle (or any tap on a plain button) plays its icon once. Capture phase: before the app changes what is selected
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.(".navi,button,a"); if (!b || !b.matches(".navi,:has(>.anim)")) return;
+    if (b.matches("[aria-current],[aria-pressed=true],[aria-checked=true],[aria-selected=true]")) return;
+    b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
+    clearTimeout(b._go); b._go = setTimeout(() => b.classList.remove("go"), 900);   // off again, or a bar that was hidden replays it when it comes back
+  }, true);
 
   // .slider fill: --v follows the value (also for sliders added later, on first input)
   const fill = s => s.style.setProperty("--v", (s.value - (s.min || 0)) / ((s.max || 100) - (s.min || 0)) * 100 + "%");

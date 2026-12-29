@@ -228,6 +228,17 @@ body:has(.navbar:not([hidden])){--nb:80px}@media (min-width:600px){body:has(.nav
 .navi .ind::after{content:"";position:absolute;inset:0;border-radius:16px;background:currentColor;opacity:0;transition:opacity var(--effects)}@media (hover:hover){.navi:hover .ind::after{opacity:.08}}.navi:active .ind::after{opacity:.1}
 .navi .ind svg{position:relative}.navi[aria-current]{color:var(--secondary)}.navi[aria-current] .ind{color:var(--on-secondary-cont)}.navi[aria-current] .ind::before{transform:none;opacity:1}
 @media (min-width:600px){.compact-only{display:none!important}}@media (max-width:599.98px){.wide-only{display:none!important}}
+/* Moving icons, as in Android's own apps: <svg class="anim"> is an outline that fills when its button or tab is selected; a tap that selects it plays
+   its movement once (.go, put on by m3e.js). Parts: .ln outline, .fill grows in, .flood fills in place (shapes with a hole), .cut a line drawn on top of the
+   fill (--cut = the colour behind the icon). Movements: .swing, .draw (--i = order), .turn (--from = angle); an icon with none of them bounces. --o = pivot */
+.anim .ln{fill:none;stroke:currentColor;stroke-width:2}.anim use{scale:.9}.anim :is(use,.fill,.flood,.swing,.turn){transform-origin:var(--o,12px 12px)}
+.anim .fill{transform:scale(0);transition:transform var(--spatial-fast)}.anim .cut{transition:stroke var(--effects)}
+.anim .flood{fill-opacity:0;stroke:currentColor;stroke-width:1.7;scale:.92;transition:fill-opacity var(--effects-slow)}
+:is(.navi[aria-current]>.ind,[aria-pressed=true],[aria-checked=true],[aria-selected=true])>.anim{& .fill{transform:none}& .flood{fill-opacity:1}& .cut{stroke:var(--cut,var(--surface))}}.navi{--cut:var(--secondary-cont)}
+.go .anim .swing{animation:swing var(--spatial-slow)}.go .anim .draw{transform-origin:3px 0;animation:draw var(--spatial) calc(var(--i,0)*70ms) backwards}
+.go .anim .turn{animation:turn var(--spatial-slow)}.go .anim .cut.turn{animation:turn 650ms var(--ease)}   /* clock hands: the spring turns too fast to see */
+:is(.go .anim,.navi.go .ind>svg):not(:has(.swing,.draw,.turn)){animation:bounce var(--spatial-slow)}
+@keyframes swing{30%{transform:rotate(-16deg) translateY(-2px)}65%{transform:rotate(9deg)}}@keyframes draw{from{transform:scaleX(0)}}@keyframes turn{from{transform:rotate(var(--from,-120deg))}}@keyframes bounce{30%{transform:scale(1.22) rotate(-8deg)}65%{transform:scale(.94) rotate(4deg)}}
 /* Tabs (primary) */
 .tabs{display:flex;box-shadow:inset 0 -1px 0 var(--outline-var)}.tabs button{flex:1;height:48px;font:500 14px/20px var(--font);color:var(--on-surface-var)}
 .tabs button::before{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--primary);transform:scaleX(0);transition:transform var(--spatial-fast)}

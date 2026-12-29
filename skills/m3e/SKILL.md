@@ -26,6 +26,7 @@ Files (all in this skill's folder):
 3. Shapes are the expressive part: pills for buttons, 28px for dialogs/sheets, 16px for cards and list ends, 8px for inner list rows, expressive polygons (`.shape-cookie`...) for avatars and empty-state art.
 4. Press and select **morph the shape** (round -> square or back) on a spring. Animate `border-radius` between real values: pill = `height/2`, never 999px (it snaps).
 5. Motion: spatial things (position, size, shape) use `--spatial*` (overshoots a little); colour and opacity use `--effects*` (no overshoot). Stagger entrances with `--i`. All of it dies under `prefers-reduced-motion`.
+   Tabs and toggles get moving icons (`<svg class="anim">`: fills when selected, moves once when tapped; GUIDE.md section 2), including any new icon you add.
 6. Type: Roboto Flex; use the scale classes (`.title-m`, `.body-l`...); add `.emph` for emphasized (heavier, wider). One big expressive title per page (`.hero`), group headings `.group`.
 7. Hover/focus/press = state layers (already on every component; add `.sl` to custom ones). Keep `:focus-visible` outlines.
 8. Touch targets >= 48px, text contrast >= 4.5:1, one primary action per screen (FAB or filled button).

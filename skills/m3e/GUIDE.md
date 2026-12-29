@@ -32,6 +32,7 @@ Credits (MIT / Apache-2.0; ideas and numbers, code rewritten): matraic/m3e (MIT:
 - `<nav class="navbar compact-only"><a class="navi" aria-current="page"><span class="ind"><svg/></span>Home</a>..</nav>` for phones; same markup as `<nav class="rail wide-only">` for >=600px. Selected = `aria-current`. The bar is 80px tall (`--nb`).
   - 3 to 5 main pages, each with its own URL hash (Back works) and its own big title. Theme, account, bug report and the like are rows on a Settings page, not buttons on the first screen. Hide it (`hidden`) only where a `.toolbar` or full-screen content needs the space; other pages with a Back arrow keep it, with their parent tab marked.
   - Fixed things of your own at the bottom: add `var(--nb,0px)` to their `bottom`. Tapping the current tab scrolls to the top; another tab opens at its top. Don't give an element the same id as a page's hash: the browser scrolls to it.
+  - Give every tab a moving icon (`.anim`, section 2). A plain `<svg>` still bounces when tapped, but doesn't fill.
 - Tabs: `<div class="tabs" role="tablist"><button role="tab" aria-selected="true">..`. App bar: `<header class="appbar"><h1>Title</h1><button class="icon-btn">..</header>`; add class `scrolled` on scroll for the tone shift. Big page title that moves into the bar: show the bar's title when `big.getBoundingClientRect().bottom <= appbar.offsetHeight`, not after a fixed distance (a short page may never scroll that far).
 
 **Lists, cards, avatars**
@@ -69,6 +70,11 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 - Press = shape morph + `scale(.9)` style squash only for tiny targets (swatches). Don't animate layout properties of big containers.
 - Things leaving (dialogs) use `--ease-exit` and are quicker than their entrance.
 - Loader: 6 shapes x 650ms with one spring per step, a full turn every 4666ms (Compose has the same timing with 7 shapes).
+- **Moving icons** (needs m3e.js): an outline that fills when selected and moves once when tapped, as in the Play Store. Use them for tabs and for toggles (`aria-pressed`, `aria-checked`), one per action, not for every icon on a page. The svg must be a direct child of the button, or of `.ind` in a `.navi`.
+  - Any solid sprite icon, nothing to draw: `<svg class="anim"><use class="ln" href="#i-heart"/><use class="fill" href="#i-heart"/></svg>`: it fills from the middle and bounces.
+  - With its own movement: draw the parts in place (copy music, list, clock and gear from starter.html). `.ln` = outline, `.fill` = the solid part that grows, `.flood` = fills in place (a shape with a hole), `.cut` = a line on top of the fill. Wrap or mark what moves: `.swing` (notes, bells, anything that hangs), `.draw` with `--i` (lines, lists, charts), `.turn` with `--from` (clocks, gears, refresh; a symmetrical shape starts a whole number of its steps back). `--o:10px 17px` on the svg = the pivot.
+  - A `.cut` line takes the colour behind the icon: set `--cut` on the button when that isn't `--surface` (tabs do it themselves).
+  - It plays on the tap that selects, never on load, on Back or when switching off. Outline to filled, the pill and the springs are Material's; the movements are our own (Google publishes no set).
 - One-shot animation on click (a refresh icon's spin): add a class that runs a keyframe animation; to replay, remove it, read `el.offsetWidth`, add it again; remove it on `animationend`. A `:active` rotate only moves while the button is held and snaps back on release.
 - Centre anything that pops in with `translate:-50%`, not `transform`: `pop` animates `transform`, so a transform-centred box slides in from the side. A sheet on a spring lifts off the edge for a moment; `.sheet` fills that gap with a solid shadow below it.
 - Kill switch: `prefers-reduced-motion` removes every animation/transition (last rule in m3e.css).
@@ -114,7 +120,8 @@ Rules: spatial = movement, size, shape (may overshoot). Effects = colour, opacit
 7. Staggered rise-in of list rows; icon pop when a swipe action arms.
 8. Vibrant containers: FAB, toolbar and selected states in `primary-cont` / `secondary-cont`, filled primary for the one main action.
 9. Floating toolbar and FAB menu rather than static button rows.
-10. Big, bold, tinted headline over tonal surfaces: contrast of scale, not of decoration.
+10. Icons that fill and move when their tab or toggle is tapped (`.anim`).
+11. Big, bold, tinted headline over tonal surfaces: contrast of scale, not of decoration.
 
 A grid of equal grey boxes is plain Material, not Expressive. Rank it: one big `.main` card in `primary`, a few colour cards with shaped icons, options as a joined group, whole modes as rows with a switch. Things you do and ways it looks get different parts.
 
